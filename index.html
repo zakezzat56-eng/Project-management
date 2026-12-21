@@ -23,14 +23,15 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); }
 
-    /* في RTL العمود الثاني (270px) هو المستطيل الرأسي على الشمال */
+    /* العمود الأيمن للمحتوى (1fr) والعمود الأيسر للقائمة الرأسية (270px) */
     .app-shell {
       display: grid;
-      grid-template-columns: 1fr 270px;
+      grid-template-columns: minmax(0, 1fr) 270px;
       min-height: 100vh;
     }
 
     .main-content {
+      grid-column: 1;
       padding: 20px 24px;
       overflow-x: auto;
     }
@@ -74,8 +75,9 @@
       margin-bottom: 16px;
     }
 
-    /* المستطيل الرأسي على الشمال (أوراق الإكسل بالترتيب) */
+    /* المستطيل الرأسي الثابت على الشمال */
     .sidebar {
+      grid-column: 2;
       background: var(--sidebar);
       color: #fff;
       padding: 20px 14px;
@@ -86,6 +88,7 @@
       top: 0;
       height: 100vh;
       overflow-y: auto;
+      border-right: 1px solid rgba(255,255,255,0.08);
     }
 
     .brand {
@@ -113,7 +116,11 @@
       margin-top: 4px;
     }
 
-    .nav-menu { display: flex; flex-direction: column; gap: 6px; }
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
     .nav-btn {
       display: flex;
@@ -183,7 +190,6 @@
     tr:nth-child(even) td { background: #f8fafc; }
     .empty-msg { color: var(--muted); text-align: center; padding: 26px 0; font-size: 14px; }
 
-    /* كارت اختيار العميل */
     .client-bar {
       display: flex;
       align-items: center;
@@ -217,9 +223,10 @@
 
     @media (max-width: 860px) {
       .app-shell { grid-template-columns: 1fr; }
-      .sidebar { position: static; height: auto; }
-      .nav-menu { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
-      .nav-btn { width: auto; white-space: nowrap; }
+      .main-content, .sidebar { grid-column: 1; }
+      .sidebar { position: static; height: auto; border-right: none; border-top: 1px solid rgba(255,255,255,0.12); }
+      .nav-menu { flex-direction: column; }
+      .nav-btn { width: 100%; }
     }
   </style>
 </head>
@@ -243,7 +250,6 @@
 
       <div id="status-banner" class="status-banner"></div>
 
-      <!-- مربعات الحالة النهائية أعلى اليمين -->
       <section class="kpi-grid">
         <div class="kpi-card">
           <span>صافي الربح / الرصيد (ج.م)</span>
@@ -263,7 +269,6 @@
         </div>
       </section>
 
-      <!-- صفحة ملخص_تنفيذي -->
       <section class="page active" id="page-ملخص_تنفيذي">
         <div class="charts-grid">
           <div class="card">
@@ -286,32 +291,26 @@
         </div>
       </section>
 
-      <!-- صفحة الخامات -->
       <section class="page" id="page-الخامات">
         <div class="card table-wrap" id="table-الخامات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الخامات تلقائياً.</p></div>
       </section>
 
-      <!-- صفحة الاسطمبات -->
       <section class="page" id="page-الاسطمبات">
         <div class="card table-wrap" id="table-الاسطمبات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الاسطمبات تلقائياً.</p></div>
       </section>
 
-      <!-- صفحة الماكينات -->
       <section class="page" id="page-الماكينات">
         <div class="card table-wrap" id="table-الماكينات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الماكينات تلقائياً.</p></div>
       </section>
 
-      <!-- صفحة الإنتاج -->
       <section class="page" id="page-الإنتاج">
         <div class="card table-wrap" id="table-الإنتاج"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات أوامر الإنتاج تلقائياً.</p></div>
       </section>
 
-      <!-- صفحة العمالة -->
       <section class="page" id="page-العمالة">
         <div class="card table-wrap" id="table-العمالة"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات العمالة تلقائياً.</p></div>
       </section>
 
-      <!-- صفحة العملاء_والحسابات (اختيار عميل على حدة + كشف حسابه الكامل) -->
       <section class="page" id="page-العملاء_والحسابات">
         <div class="card">
           <h3>اختيار العميل وعرض حسابه بالتفصيل</h3>
@@ -326,7 +325,6 @@
         <div class="card table-wrap" id="table-العملاء_والحسابات"><p class="empty-msg">ارفع ملف الإكسل لعرض جدول العملاء والحسابات.</p></div>
       </section>
 
-      <!-- صفحة الحسابات_العامة -->
       <section class="page" id="page-الحسابات_العامة">
         <div class="card table-wrap" id="table-الحسابات_العامة"><p class="empty-msg">ارفع ملف الإكسل لعرض دفتر الإيرادات والمصروفات.</p></div>
       </section>
@@ -425,7 +423,6 @@
       return isNaN(n) ? 0 : n;
     }
 
-    // قراءة جدول أي ورقة مع تخطي صفوف العنوان (يبدأ من صف الرؤوس رقم 4 -> index 3)
     function extractTableRows(sheet) {
       const allRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
       if (allRows.length <= 3) return { header: [], body: [] };
