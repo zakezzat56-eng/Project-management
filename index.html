@@ -102,6 +102,7 @@
     .btn-teal { background: var(--teal); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-muted { background: #e2e8f0; color: var(--ink); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
 
     .section-panel { display: none; }
     .section-panel.is-active { display: block; }
@@ -123,14 +124,19 @@
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
     th { background: var(--teal); color: #fff; font-weight: 700; }
     tbody tr:nth-child(even) td { background: #f8fafc; }
+    tbody tr.total-row td { background: #eff6ff; font-weight: 800; color: var(--ink); border-top: 2px solid #93c5fd; }
     .empty-state { color: var(--muted); text-align: center; padding: 26px 0; font-size: 14px; }
 
-    .controls-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
+    .controls-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
     .field-col { display: flex; flex-direction: column; gap: 4px; }
     .field-col label { font-size: 12px; color: var(--muted); font-weight: 700; }
     .field-col select, .field-col input {
       padding: 8px 12px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 13.5px; background: #fff; min-width: 140px;
     }
+    .field-col select[multiple] { min-width: 180px; min-height: 92px; padding: 6px; }
+
+    .multi-year-box { display: flex; flex-direction: column; gap: 6px; }
+    .multi-year-actions { display: flex; gap: 6px; }
 
     .client-picker { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .client-picker select { padding: 9px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; min-width: 230px; background: #fff; }
@@ -263,13 +269,13 @@
       </div>
     </header>
 
-    <!-- شاشة إجمالي الشهور من السنوات -->
+    <!-- شاشة إجمالي الشهور والسنين -->
     <div class="section-panel" id="panel-الشهور_والسنين">
       <div class="panel">
-        <h3>اختيار السنة والشهر لعرض الإجمالي</h3>
+        <h3>اختيار السنة والشهر وإظهار عدة سنوات معاً</h3>
         <div class="controls-row">
           <div class="field-col">
-            <label for="year-select">السنة المحفوظة</label>
+            <label for="year-select">السنة (لإجمالي السنة والشهر)</label>
             <select id="year-select" onchange="renderYearMonthView()"></select>
           </div>
           <div class="field-col">
@@ -289,9 +295,27 @@
               <option value="12">ديسمبر (12)</option>
             </select>
           </div>
+          <div class="field-col multi-year-box">
+            <label for="years-multi-select">إظهار واختيار عدد من السنين</label>
+            <select id="years-multi-select" multiple onchange="renderMultiYearsTable()"></select>
+            <div class="multi-year-actions">
+              <button class="btn btn-muted btn-sm" type="button" onclick="selectAllYears()">الكل</button>
+              <button class="btn btn-muted btn-sm" type="button" onclick="clearYearsSelection()">إلغاء</button>
+            </div>
+          </div>
         </div>
 
         <div class="stats-grid" id="selected-month-summary"></div>
+      </div>
+
+      <div class="panel">
+        <h3>إجمالي السنة المختارة</h3>
+        <div class="stats-grid" id="selected-year-summary"></div>
+      </div>
+
+      <div class="panel">
+        <h3>مقارنة وإجمالي السنين المختارة</h3>
+        <div class="table-scroll" id="tbl-السنين_المختارة"></div>
       </div>
 
       <div class="panel">
@@ -416,7 +440,7 @@
       activeSheet: "ملخص_تنفيذي",
       tables: {},
       clients: [],
-      yearlyArchive: {}, // { "2026": { "12": { income, expense, stock, count } } }
+      yearlyArchive: {},
       chartData: { finance: [0, 0, 0], materialsLabels: ["لا توجد بيانات بعد"], materialsValues: [1] },
       summary: { net: "0.00", income: "0.00", expense: "0.00", stock: "0.0", machines: "0", molds: "0", prod: "0", clientsDue: "0.00" }
     };
@@ -514,6 +538,20 @@
       return state.yearlyArchive[year][month];
     }
 
+    function getYearTotals(year) {
+      const months = Object.values(state.yearlyArchive[year] || {});
+      return months.reduce(
+        (acc, d) => {
+          acc.income += parseNumber(d.income);
+          acc.expense += parseNumber(d.expense);
+          acc.stock += parseNumber(d.stock);
+          acc.count += parseNumber(d.count);
+          return acc;
+        },
+        { income: 0, expense: 0, stock: 0, count: 0 }
+      );
+    }
+
     function saveArchiveToStorage() {
       try { localStorage.setItem(STORAGE_KEYS.yearlyArchive, JSON.stringify(state.yearlyArchive)); } catch (_) {}
     }
@@ -528,14 +566,38 @@
     function renderYearOptions() {
       const years = Object.keys(state.yearlyArchive).sort().reverse();
       const select = document.getElementById("year-select");
+      const multi = document.getElementById("years-multi-select");
+
       if (!years.length) {
         select.innerHTML = `<option value="2026">2026</option>`;
+        multi.innerHTML = `<option value="2026" selected>2026</option>`;
       } else {
-        const prev = select.value;
+        const prevSingle = select.value;
+        const prevMulti = Array.from(multi.selectedOptions).map((o) => o.value);
+
         select.innerHTML = years.map((y) => `<option value="${y}">${y}</option>`).join("");
-        if (years.includes(prev)) select.value = prev;
+        select.value = years.includes(prevSingle) ? prevSingle : years[0];
+
+        multi.innerHTML = years.map((y) => {
+          const isSelected = prevMulti.length ? prevMulti.includes(y) : true;
+          return `<option value="${y}" ${isSelected ? "selected" : ""}>${y}</option>`;
+        }).join("");
       }
+
       renderYearMonthView();
+      renderMultiYearsTable();
+    }
+
+    function selectAllYears() {
+      const multi = document.getElementById("years-multi-select");
+      Array.from(multi.options).forEach((o) => { o.selected = true; });
+      renderMultiYearsTable();
+    }
+
+    function clearYearsSelection() {
+      const multi = document.getElementById("years-multi-select");
+      Array.from(multi.options).forEach((o) => { o.selected = false; });
+      renderMultiYearsTable();
     }
 
     function renderYearMonthView() {
@@ -552,6 +614,17 @@
         <div class="stat-tile"><span>صافي الشهر</span><strong>${formatMoney(net)} ج.م</strong></div>
         <div class="stat-tile"><span>أثر الخامات (كجم)</span><strong>${rec.stock.toFixed(1)}</strong></div>
         <div class="stat-tile"><span>عدد الحركات</span><strong>${rec.count}</strong></div>
+      `;
+
+      const yTot = getYearTotals(year);
+      const yNet = yTot.income - yTot.expense;
+      document.getElementById("selected-year-summary").innerHTML = `
+        <div class="stat-tile"><span>السنة</span><strong>${year}</strong></div>
+        <div class="stat-tile"><span>إجمالي إيرادات السنة</span><strong>${formatMoney(yTot.income)} ج.م</strong></div>
+        <div class="stat-tile"><span>إجمالي مصروفات السنة</span><strong>${formatMoney(yTot.expense)} ج.م</strong></div>
+        <div class="stat-tile"><span>صافي السنة</span><strong>${formatMoney(yNet)} ج.م</strong></div>
+        <div class="stat-tile"><span>إجمالي الخامات (كجم)</span><strong>${yTot.stock.toFixed(1)}</strong></div>
+        <div class="stat-tile"><span>إجمالي الحركات</span><strong>${yTot.count}</strong></div>
       `;
 
       const months = Object.keys(yearMap).sort();
@@ -576,7 +649,63 @@
       document.getElementById("tbl-الشهور_والسنين").innerHTML = `
         <table>
           <thead><tr><th>الشهر</th><th>الإيرادات</th><th>المصروفات</th><th>الصافي</th><th>الخامات (كجم)</th><th>الحركات</th></tr></thead>
-          <tbody>${rowsHtml}</tbody>
+          <tbody>
+            ${rowsHtml}
+            <tr class="total-row">
+              <td>إجمالي ${year}</td>
+              <td>${formatMoney(yTot.income)}</td>
+              <td>${formatMoney(yTot.expense)}</td>
+              <td>${formatMoney(yNet)}</td>
+              <td>${yTot.stock.toFixed(1)}</td>
+              <td>${yTot.count}</td>
+            </tr>
+          </tbody>
+        </table>`;
+    }
+
+    function renderMultiYearsTable() {
+      const multi = document.getElementById("years-multi-select");
+      const selectedYears = Array.from(multi.selectedOptions).map((o) => o.value).sort().reverse();
+      const target = document.getElementById("tbl-السنين_المختارة");
+
+      if (!selectedYears.length) {
+        target.innerHTML = `<p class="empty-state">اختر سنة أو أكثر من القائمة لإظهار الإجماليات.</p>`;
+        return;
+      }
+
+      let grandIncome = 0, grandExpense = 0, grandStock = 0, grandCount = 0;
+      const rowsHtml = selectedYears.map((y) => {
+        const t = getYearTotals(y);
+        const net = t.income - t.expense;
+        grandIncome += t.income;
+        grandExpense += t.expense;
+        grandStock += t.stock;
+        grandCount += t.count;
+        return `<tr>
+          <td>${y}</td>
+          <td>${formatMoney(t.income)}</td>
+          <td>${formatMoney(t.expense)}</td>
+          <td>${formatMoney(net)}</td>
+          <td>${t.stock.toFixed(1)}</td>
+          <td>${t.count}</td>
+        </tr>`;
+      }).join("");
+
+      const grandNet = grandIncome - grandExpense;
+      target.innerHTML = `
+        <table>
+          <thead><tr><th>السنة</th><th>الإيرادات</th><th>المصروفات</th><th>الصافي</th><th>الخامات (كجم)</th><th>الحركات</th></tr></thead>
+          <tbody>
+            ${rowsHtml}
+            <tr class="total-row">
+              <td>الإجمالي (${selectedYears.length} سنين)</td>
+              <td>${formatMoney(grandIncome)}</td>
+              <td>${formatMoney(grandExpense)}</td>
+              <td>${formatMoney(grandNet)}</td>
+              <td>${grandStock.toFixed(1)}</td>
+              <td>${grandCount}</td>
+            </tr>
+          </tbody>
         </table>`;
     }
 
@@ -602,6 +731,7 @@
       document.getElementById("year-select").value = year;
       document.getElementById("month-select").value = month;
       renderYearMonthView();
+      renderMultiYearsTable();
     }
 
     function extractSheetTable(ws) {
@@ -813,11 +943,11 @@
           list.innerHTML += `<label class="check-row"><input type="checkbox" class="print-check" value="${idx}" checked /><span><strong>${label}:</strong> ${val}</span></label>`;
         });
       } else if (state.activeSheet === "الشهور_والسنين") {
-        const year = document.getElementById("year-select").value || "2026";
-        const months = Object.keys(state.yearlyArchive[year] || {}).sort();
-        months.forEach((m, idx) => {
-          const d = state.yearlyArchive[year][m];
-          list.innerHTML += `<label class="check-row"><input type="checkbox" class="print-check" value="${idx}" data-month="${m}" checked /><span>${year}-${m} — إيراد: ${formatMoney(d.income)} | مصروف: ${formatMoney(d.expense)}</span></label>`;
+        const multi = document.getElementById("years-multi-select");
+        const selectedYears = Array.from(multi.selectedOptions).map((o) => o.value).sort().reverse();
+        selectedYears.forEach((y, idx) => {
+          const t = getYearTotals(y);
+          list.innerHTML += `<label class="check-row"><input type="checkbox" class="print-check" value="${idx}" data-year="${y}" checked /><span>سنة ${y} — إيراد: ${formatMoney(t.income)} | مصروف: ${formatMoney(t.expense)} | صافي: ${formatMoney(t.income - t.expense)}</span></label>`;
         });
       } else {
         const table = state.tables[state.activeSheet];
@@ -849,13 +979,14 @@
         }).join("");
         tableHtml = `<table><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>${rows}</tbody></table>`;
       } else if (state.activeSheet === "الشهور_والسنين") {
-        const year = document.getElementById("year-select").value || "2026";
+        let gInc = 0, gExp = 0, gStock = 0;
         const rows = checkedEls.map((cb) => {
-          const m = cb.dataset.month;
-          const d = state.yearlyArchive[year][m];
-          return `<tr><td>${year}-${m}</td><td>${formatMoney(d.income)}</td><td>${formatMoney(d.expense)}</td><td>${formatMoney(d.income - d.expense)}</td><td>${d.stock.toFixed(1)}</td></tr>`;
+          const y = cb.dataset.year;
+          const t = getYearTotals(y);
+          gInc += t.income; gExp += t.expense; gStock += t.stock;
+          return `<tr><td>${y}</td><td>${formatMoney(t.income)}</td><td>${formatMoney(t.expense)}</td><td>${formatMoney(t.income - t.expense)}</td><td>${t.stock.toFixed(1)}</td></tr>`;
         }).join("");
-        tableHtml = `<table><thead><tr><th>الشهر</th><th>الإيرادات</th><th>المصروفات</th><th>الصافي</th><th>الخامات (كجم)</th></tr></thead><tbody>${rows}</tbody></table>`;
+        tableHtml = `<table><thead><tr><th>السنة</th><th>الإيرادات</th><th>المصروفات</th><th>الصافي</th><th>الخامات (كجم)</th></tr></thead><tbody>${rows}<tr class="total-row"><td>الإجمالي</td><td>${formatMoney(gInc)}</td><td>${formatMoney(gExp)}</td><td>${formatMoney(gInc - gExp)}</td><td>${gStock.toFixed(1)}</td></tr></tbody></table>`;
       } else {
         const { header, body } = state.tables[state.activeSheet];
         const ths = header.map((h) => `<th>${h}</th>`).join("");
