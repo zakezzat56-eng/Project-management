@@ -31,14 +31,8 @@
     .home-container { max-width: 960px; margin: 0 auto; }
 
     .home-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      margin-bottom: 16px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); margin-bottom: 16px; flex-wrap: wrap;
     }
 
     .brand-group { display: flex; align-items: center; gap: 12px; }
@@ -65,18 +59,9 @@
       border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .btn-clear-cache:hover { background: rgba(220,38,38,0.28); border-color: #fca5a5; }
-
     .update-stamp { font-size: 11px; color: #94a3b8; direction: ltr; }
 
-    /* شريط رفع الصورة في أعلى الصفحة الأولى */
-    .hero-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
+    .hero-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
     .hero-toolbar span { font-size: 12.5px; color: #cbd5e1; font-weight: 600; }
     .hero-btns { display: flex; gap: 8px; }
 
@@ -88,17 +73,9 @@
     .hero-upload-btn.secondary { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); }
 
     .hero-frame {
-      position: relative;
-      background: var(--dark-elev);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 16px;
-      overflow: hidden;
-      min-height: 190px;
-      max-height: 300px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
+      position: relative; background: var(--dark-elev); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px; overflow: hidden; min-height: 190px; max-height: 300px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
     }
     .hero-frame img { width: 100%; height: 100%; max-height: 300px; object-fit: cover; display: block; }
     .hero-placeholder { text-align: center; color: #cbd5e1; padding: 36px 18px; display: flex; flex-direction: column; gap: 6px; }
@@ -106,12 +83,12 @@
     .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .menu-card {
       display: flex; align-items: center; gap: 12px;
-      background: var(--dark-elev); color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px;
-      padding: 18px; font-size: 15px; font-weight: 700; text-align: right; cursor: pointer;
+      background: var(--dark-elev); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px; padding: 18px; font-size: 15px; font-weight: 700; text-align: right; cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .menu-card:hover { transform: translateY(-2px); border-color: #38bdf8; color: #fff; }
+    .menu-card.special { border-color: rgba(56, 189, 248, 0.45); background: #172554; color: #fff; }
     .menu-card svg { width: 22px; height: 22px; color: #38bdf8; flex-shrink: 0; }
 
     /* ---------- شاشة الأقسام ---------- */
@@ -147,6 +124,13 @@
     th { background: var(--teal); color: #fff; font-weight: 700; }
     tbody tr:nth-child(even) td { background: #f8fafc; }
     .empty-state { color: var(--muted); text-align: center; padding: 26px 0; font-size: 14px; }
+
+    .controls-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
+    .field-col { display: flex; flex-direction: column; gap: 4px; }
+    .field-col label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .field-col select, .field-col input {
+      padding: 8px 12px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 13.5px; background: #fff; min-width: 140px;
+    }
 
     .client-picker { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .client-picker select { padding: 9px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; min-width: 230px; background: #fff; }
@@ -211,7 +195,6 @@
         </div>
       </header>
 
-      <!-- رفع الصورة في أعلى الصفحة الأولى -->
       <div class="hero-toolbar">
         <span>صورة الصفحة الأولى</span>
         <div class="hero-btns">
@@ -230,6 +213,10 @@
       </div>
 
       <nav class="menu-grid" id="home-menu">
+        <button class="menu-card special" data-sheet="الشهور_والسنين">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          إجمالي_الشهور_والسنين
+        </button>
         <button class="menu-card" data-sheet="ملخص_تنفيذي">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
           ملخص_تنفيذي
@@ -275,6 +262,72 @@
         <button class="btn btn-dark" type="button" onclick="showHome()">← الرئيسية</button>
       </div>
     </header>
+
+    <!-- شاشة إجمالي الشهور من السنوات -->
+    <div class="section-panel" id="panel-الشهور_والسنين">
+      <div class="panel">
+        <h3>اختيار السنة والشهر لعرض الإجمالي</h3>
+        <div class="controls-row">
+          <div class="field-col">
+            <label for="year-select">السنة المحفوظة</label>
+            <select id="year-select" onchange="renderYearMonthView()"></select>
+          </div>
+          <div class="field-col">
+            <label for="month-select">الشهر</label>
+            <select id="month-select" onchange="renderYearMonthView()">
+              <option value="01">يناير (01)</option>
+              <option value="02">فبراير (02)</option>
+              <option value="03">مارس (03)</option>
+              <option value="04">أبريل (04)</option>
+              <option value="05">مايو (05)</option>
+              <option value="06">يونيو (06)</option>
+              <option value="07">يوليو (07)</option>
+              <option value="08">أغسطس (08)</option>
+              <option value="09">سبتمبر (09)</option>
+              <option value="10">أكتوبر (10)</option>
+              <option value="11">نوفمبر (11)</option>
+              <option value="12">ديسمبر (12)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="selected-month-summary"></div>
+      </div>
+
+      <div class="panel">
+        <h3>تسجيل أو تحديث إجمالي شهر لسنة (يُحفظ للرجوع إليه)</h3>
+        <div class="controls-row">
+          <div class="field-col">
+            <label for="manual-year">السنة</label>
+            <input type="number" id="manual-year" value="2026" min="2000" max="2100" />
+          </div>
+          <div class="field-col">
+            <label for="manual-month">الشهر</label>
+            <select id="manual-month">
+              <option value="01">01</option><option value="02">02</option><option value="03">03</option>
+              <option value="04">04</option><option value="05">05</option><option value="06">06</option>
+              <option value="07">07</option><option value="08">08</option><option value="09">09</option>
+              <option value="10">10</option><option value="11">11</option><option value="12" selected>12</option>
+            </select>
+          </div>
+          <div class="field-col">
+            <label for="manual-income">إيرادات الشهر</label>
+            <input type="number" id="manual-income" placeholder="0" step="0.01" />
+          </div>
+          <div class="field-col">
+            <label for="manual-expense">مصروفات الشهر</label>
+            <input type="number" id="manual-expense" placeholder="0" step="0.01" />
+          </div>
+          <div class="field-col">
+            <label for="manual-stock">خامات (كجم)</label>
+            <input type="number" id="manual-stock" placeholder="0" step="0.1" />
+          </div>
+          <button class="btn btn-accent" type="button" onclick="saveManualMonth()">حفظ الشهر</button>
+        </div>
+      </div>
+
+      <div class="panel table-scroll" id="tbl-الشهور_والسنين"></div>
+    </div>
 
     <div class="section-panel is-active" id="panel-ملخص_تنفيذي">
       <div class="kpi-row">
@@ -350,7 +403,8 @@
     const STORAGE_KEYS = {
       workbook: "master_factory_xlsx_b64_v1",
       lastUpdate: "master_factory_last_update_v1",
-      heroImg: "factory_hero_image_v1"
+      heroImg: "factory_hero_image_v1",
+      yearlyArchive: "master_factory_yearly_months_v1"
     };
 
     const SHEET_NAMES = [
@@ -362,6 +416,7 @@
       activeSheet: "ملخص_تنفيذي",
       tables: {},
       clients: [],
+      yearlyArchive: {}, // { "2026": { "12": { income, expense, stock, count } } }
       chartData: { finance: [0, 0, 0], materialsLabels: ["لا توجد بيانات بعد"], materialsValues: [1] },
       summary: { net: "0.00", income: "0.00", expense: "0.00", stock: "0.0", machines: "0", molds: "0", prod: "0", clientsDue: "0.00" }
     };
@@ -422,6 +477,7 @@
       document.getElementById("workspace-title").textContent = sheetName.replace(/_/g, " ");
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (sheetName === "ملخص_تنفيذي") initCharts();
+      if (sheetName === "الشهور_والسنين") renderYearOptions();
     }
 
     function showHome() {
@@ -441,6 +497,111 @@
 
     function formatMoney(n) {
       return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function parseYearMonth(dateVal) {
+      const s = String(dateVal ?? "").trim();
+      const m = s.match(/^(\d{4})[-/](\d{1,2})/);
+      if (m) return { year: m[1], month: m[2].padStart(2, "0") };
+      return null;
+    }
+
+    function ensureMonthBucket(year, month) {
+      if (!state.yearlyArchive[year]) state.yearlyArchive[year] = {};
+      if (!state.yearlyArchive[year][month]) {
+        state.yearlyArchive[year][month] = { income: 0, expense: 0, stock: 0, count: 0 };
+      }
+      return state.yearlyArchive[year][month];
+    }
+
+    function saveArchiveToStorage() {
+      try { localStorage.setItem(STORAGE_KEYS.yearlyArchive, JSON.stringify(state.yearlyArchive)); } catch (_) {}
+    }
+
+    function loadArchiveFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.yearlyArchive);
+        if (raw) state.yearlyArchive = JSON.parse(raw) || {};
+      } catch (_) { state.yearlyArchive = {}; }
+    }
+
+    function renderYearOptions() {
+      const years = Object.keys(state.yearlyArchive).sort().reverse();
+      const select = document.getElementById("year-select");
+      if (!years.length) {
+        select.innerHTML = `<option value="2026">2026</option>`;
+      } else {
+        const prev = select.value;
+        select.innerHTML = years.map((y) => `<option value="${y}">${y}</option>`).join("");
+        if (years.includes(prev)) select.value = prev;
+      }
+      renderYearMonthView();
+    }
+
+    function renderYearMonthView() {
+      const year = document.getElementById("year-select").value || "2026";
+      const month = document.getElementById("month-select").value || "12";
+      const yearMap = state.yearlyArchive[year] || {};
+      const rec = yearMap[month] || { income: 0, expense: 0, stock: 0, count: 0 };
+      const net = rec.income - rec.expense;
+
+      document.getElementById("selected-month-summary").innerHTML = `
+        <div class="stat-tile"><span>السنة / الشهر</span><strong>${year} / ${month}</strong></div>
+        <div class="stat-tile"><span>إيرادات الشهر</span><strong>${formatMoney(rec.income)} ج.م</strong></div>
+        <div class="stat-tile"><span>مصروفات الشهر</span><strong>${formatMoney(rec.expense)} ج.م</strong></div>
+        <div class="stat-tile"><span>صافي الشهر</span><strong>${formatMoney(net)} ج.م</strong></div>
+        <div class="stat-tile"><span>أثر الخامات (كجم)</span><strong>${rec.stock.toFixed(1)}</strong></div>
+        <div class="stat-tile"><span>عدد الحركات</span><strong>${rec.count}</strong></div>
+      `;
+
+      const months = Object.keys(yearMap).sort();
+      if (!months.length) {
+        document.getElementById("tbl-الشهور_والسنين").innerHTML = `<p class="empty-state">لا توجد بيانات محفوظة للسنة ${year}.</p>`;
+        return;
+      }
+
+      const rowsHtml = months.map((m) => {
+        const d = yearMap[m];
+        const mNet = d.income - d.expense;
+        return `<tr>
+          <td>${year}-${m}</td>
+          <td>${formatMoney(d.income)}</td>
+          <td>${formatMoney(d.expense)}</td>
+          <td>${formatMoney(mNet)}</td>
+          <td>${d.stock.toFixed(1)}</td>
+          <td>${d.count}</td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("tbl-الشهور_والسنين").innerHTML = `
+        <table>
+          <thead><tr><th>الشهر</th><th>الإيرادات</th><th>المصروفات</th><th>الصافي</th><th>الخامات (كجم)</th><th>الحركات</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
+    }
+
+    function saveManualMonth() {
+      const year = String(document.getElementById("manual-year").value || "").trim();
+      const month = String(document.getElementById("manual-month").value || "12").padStart(2, "0");
+      if (!/^\d{4}$/.test(year)) { alert("أدخل سنة صحيحة من 4 أرقام."); return; }
+
+      const income = parseNumber(document.getElementById("manual-income").value);
+      const expense = parseNumber(document.getElementById("manual-expense").value);
+      const stock = parseNumber(document.getElementById("manual-stock").value);
+
+      state.yearlyArchive[year] = state.yearlyArchive[year] || {};
+      state.yearlyArchive[year][month] = {
+        income,
+        expense,
+        stock,
+        count: (state.yearlyArchive[year][month]?.count || 0) + 1
+      };
+
+      saveArchiveToStorage();
+      renderYearOptions();
+      document.getElementById("year-select").value = year;
+      document.getElementById("month-select").value = month;
+      renderYearMonthView();
     }
 
     function extractSheetTable(ws) {
@@ -515,10 +676,18 @@
         if (name === "الحسابات_العامة") {
           let income = 0, expense = 0;
           parsed.body.forEach((r) => {
+            const ym = parseYearMonth(r[0]);
             const kind = String(r[1] || "");
             const amt = parseNumber(r[3]);
             if (kind.includes("مصروف")) expense += amt;
             else if (kind.includes("إيراد")) income += amt;
+
+            if (ym) {
+              const bucket = ensureMonthBucket(ym.year, ym.month);
+              if (kind.includes("مصروف")) bucket.expense += amt;
+              else if (kind.includes("إيراد")) bucket.income += amt;
+              bucket.count += 1;
+            }
           });
           const net = income - expense;
           state.summary.income = formatMoney(income);
@@ -535,12 +704,19 @@
           let stock = 0;
           const map = {};
           parsed.body.forEach((r) => {
+            const ym = parseYearMonth(r[0]);
             const item = String(r[1] || "أخرى");
             const move = String(r[3] || "");
             const qty = parseNumber(r[4]);
             const delta = move.includes("شراء") ? qty : -qty;
             stock += delta;
             map[item] = (map[item] || 0) + delta;
+
+            if (ym) {
+              const bucket = ensureMonthBucket(ym.year, ym.month);
+              bucket.stock += delta;
+              bucket.count += 1;
+            }
           });
           state.summary.stock = stock.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
           document.getElementById("kpi-stock").textContent = state.summary.stock;
@@ -553,10 +729,10 @@
         }
       });
 
+      saveArchiveToStorage();
+      renderYearOptions();
       initCharts();
-      if (stampText) {
-        document.getElementById("update-stamp").textContent = `آخر update: ${stampText}`;
-      }
+      if (stampText) document.getElementById("update-stamp").textContent = `آخر update: ${stampText}`;
     }
 
     function arrayBufferToBase64(buffer) {
@@ -576,18 +752,15 @@
     document.getElementById("excel-file").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (ev) => {
         const buffer = ev.target.result;
         const now = new Date();
         const stamp = `${now.toLocaleDateString("en-GB")} ${now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
-
         try {
           localStorage.setItem(STORAGE_KEYS.workbook, arrayBufferToBase64(buffer));
           localStorage.setItem(STORAGE_KEYS.lastUpdate, stamp);
         } catch (_) {}
-
         processWorkbookArrayBuffer(buffer, stamp);
       };
       reader.readAsArrayBuffer(file);
@@ -596,16 +769,17 @@
     function clearSavedData() {
       localStorage.removeItem(STORAGE_KEYS.workbook);
       localStorage.removeItem(STORAGE_KEYS.lastUpdate);
+      localStorage.removeItem(STORAGE_KEYS.yearlyArchive);
       document.getElementById("update-stamp").textContent = "آخر update: لم يتم الرفع بعد";
       location.reload();
     }
 
     function restoreSavedWorkbook() {
+      loadArchiveFromStorage();
+      renderYearOptions();
       const savedB64 = localStorage.getItem(STORAGE_KEYS.workbook);
       const savedStamp = localStorage.getItem(STORAGE_KEYS.lastUpdate);
-      if (savedStamp) {
-        document.getElementById("update-stamp").textContent = `آخر update: ${savedStamp}`;
-      }
+      if (savedStamp) document.getElementById("update-stamp").textContent = `آخر update: ${savedStamp}`;
       if (!savedB64) return;
       try {
         const buffer = base64ToArrayBuffer(savedB64);
@@ -638,6 +812,13 @@
         getSummaryPrintItems().forEach(([label, val], idx) => {
           list.innerHTML += `<label class="check-row"><input type="checkbox" class="print-check" value="${idx}" checked /><span><strong>${label}:</strong> ${val}</span></label>`;
         });
+      } else if (state.activeSheet === "الشهور_والسنين") {
+        const year = document.getElementById("year-select").value || "2026";
+        const months = Object.keys(state.yearlyArchive[year] || {}).sort();
+        months.forEach((m, idx) => {
+          const d = state.yearlyArchive[year][m];
+          list.innerHTML += `<label class="check-row"><input type="checkbox" class="print-check" value="${idx}" data-month="${m}" checked /><span>${year}-${m} — إيراد: ${formatMoney(d.income)} | مصروف: ${formatMoney(d.expense)}</span></label>`;
+        });
       } else {
         const table = state.tables[state.activeSheet];
         if (!table || !table.body.length) {
@@ -656,24 +837,38 @@
     function setAllChecks(checked) { document.querySelectorAll(".print-check").forEach((cb) => { cb.checked = checked; }); }
 
     function runSelectedPrint() {
-      const selected = Array.from(document.querySelectorAll(".print-check:checked")).map((cb) => Number(cb.value));
-      if (!selected.length) { alert("اختر بنداً واحداً على الأقل للطباعة."); return; }
+      const checkedEls = Array.from(document.querySelectorAll(".print-check:checked"));
+      if (!checkedEls.length) { alert("اختر بنداً واحداً على الأقل للطباعة."); return; }
 
       let tableHtml = "";
       if (state.activeSheet === "ملخص_تنفيذي") {
         const items = getSummaryPrintItems();
-        const rows = selected.map((i) => `<tr><td>${items[i][0]}</td><td>${items[i][1]}</td></tr>`).join("");
+        const rows = checkedEls.map((cb) => {
+          const i = Number(cb.value);
+          return `<tr><td>${items[i][0]}</td><td>${items[i][1]}</td></tr>`;
+        }).join("");
         tableHtml = `<table><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else if (state.activeSheet === "الشهور_والسنين") {
+        const year = document.getElementById("year-select").value || "2026";
+        const rows = checkedEls.map((cb) => {
+          const m = cb.dataset.month;
+          const d = state.yearlyArchive[year][m];
+          return `<tr><td>${year}-${m}</td><td>${formatMoney(d.income)}</td><td>${formatMoney(d.expense)}</td><td>${formatMoney(d.income - d.expense)}</td><td>${d.stock.toFixed(1)}</td></tr>`;
+        }).join("");
+        tableHtml = `<table><thead><tr><th>الشهر</th><th>الإيرادات</th><th>المصروفات</th><th>الصافي</th><th>الخامات (كجم)</th></tr></thead><tbody>${rows}</tbody></table>`;
       } else {
         const { header, body } = state.tables[state.activeSheet];
         const ths = header.map((h) => `<th>${h}</th>`).join("");
-        const trs = selected.map((i) => `<tr>${header.map((_, c) => `<td>${body[i][c] ?? ""}</td>`).join("")}</tr>`).join("");
+        const trs = checkedEls.map((cb) => {
+          const r = body[Number(cb.value)];
+          return `<tr>${header.map((_, c) => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`;
+        }).join("");
         tableHtml = `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
       }
 
       document.getElementById("print-sheet").innerHTML = `
         <h2>إدارة المصنع — ${state.activeSheet.replace(/_/g, " ")}</h2>
-        <div class="meta">تاريخ الطباعة: ${new Date().toLocaleString("ar-EG")} | البنود المختارة: ${selected.length}</div>
+        <div class="meta">تاريخ الطباعة: ${new Date().toLocaleString("ar-EG")} | البنود المختارة: ${checkedEls.length}</div>
         ${tableHtml}
       `;
       closePrintDialog();
