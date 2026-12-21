@@ -23,15 +23,35 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); }
 
-    /* العمود الأيمن للمحتوى (1fr) والعمود الأيسر للقائمة الرأسية (270px) */
+    /* تثبيت الشمال لـ "إدارة المصنع" واليمين لـ "الملخص والمحتوى" */
     .app-shell {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 270px;
+      grid-template-columns: 270px minmax(0, 1fr);
+      direction: ltr;
       min-height: 100vh;
     }
 
-    .main-content {
+    /* المستطيل الرأسي على الشمال */
+    .sidebar {
       grid-column: 1;
+      direction: rtl;
+      background: var(--sidebar);
+      color: #fff;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      border-left: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* الجزء الأيمن: الملخص والجرافات والصفحات */
+    .main-content {
+      grid-column: 2;
+      direction: rtl;
       padding: 20px 24px;
       overflow-x: auto;
     }
@@ -73,22 +93,6 @@
       font-size: 14px;
       font-weight: 600;
       margin-bottom: 16px;
-    }
-
-    /* المستطيل الرأسي الثابت على الشمال */
-    .sidebar {
-      grid-column: 2;
-      background: var(--sidebar);
-      color: #fff;
-      padding: 20px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-      border-right: 1px solid rgba(255,255,255,0.08);
     }
 
     .brand {
@@ -143,7 +147,6 @@
     .nav-btn:hover, .nav-btn.active { background: var(--sidebar-hover); color: #fff; }
     .nav-btn.active { border-right: 4px solid #38bdf8; }
 
-    /* مربعات الحالة النهائية أعلى اليمين */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -222,9 +225,9 @@
     .client-stat strong { font-size: 17px; }
 
     @media (max-width: 860px) {
-      .app-shell { grid-template-columns: 1fr; }
-      .main-content, .sidebar { grid-column: 1; }
-      .sidebar { position: static; height: auto; border-right: none; border-top: 1px solid rgba(255,255,255,0.12); }
+      .app-shell { grid-template-columns: 1fr; direction: rtl; }
+      .sidebar, .main-content { grid-column: 1; }
+      .sidebar { position: static; height: auto; border-left: none; border-bottom: 1px solid rgba(255,255,255,0.12); }
       .nav-menu { flex-direction: column; }
       .nav-btn { width: 100%; }
     }
@@ -232,7 +235,54 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- الجزء الأيمن: البيانات + مربعات الحالة + الجرافات -->
+    <!-- الشمال: إدارة المصنع (قائمة رأسية) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-box">M</div>
+        <div>
+          <h2>إدارة المصنع</h2>
+          <span>أوراق ملف Excel</span>
+        </div>
+      </div>
+
+      <span class="nav-label">الصفحات المرتبطة بالإكسل</span>
+      <nav class="nav-menu" id="sidebar-nav">
+        <button class="nav-btn active" data-sheet="ملخص_تنفيذي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+          ملخص_تنفيذي
+        </button>
+        <button class="nav-btn" data-sheet="الخامات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          الخامات
+        </button>
+        <button class="nav-btn" data-sheet="الاسطمبات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+          الاسطمبات
+        </button>
+        <button class="nav-btn" data-sheet="الماكينات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          الماكينات
+        </button>
+        <button class="nav-btn" data-sheet="الإنتاج">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7 4V7l7 4v10"/></svg>
+          الإنتاج
+        </button>
+        <button class="nav-btn" data-sheet="العمالة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          العمالة
+        </button>
+        <button class="nav-btn" data-sheet="العملاء_والحسابات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          العملاء_والحسابات
+        </button>
+        <button class="nav-btn" data-sheet="الحسابات_العامة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          الحسابات_العامة
+        </button>
+      </nav>
+    </aside>
+
+    <!-- اليمين: الملخص التنفيذي + الجرافات + الصفحات -->
     <main class="main-content">
       <header class="topbar">
         <div>
@@ -329,53 +379,6 @@
         <div class="card table-wrap" id="table-الحسابات_العامة"><p class="empty-msg">ارفع ملف الإكسل لعرض دفتر الإيرادات والمصروفات.</p></div>
       </section>
     </main>
-
-    <!-- المستطيل الرأسي على الشمال مطابق لأوراق الإكسل -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="logo-box">M</div>
-        <div>
-          <h2>إدارة المصنع</h2>
-          <span>أوراق ملف Excel</span>
-        </div>
-      </div>
-
-      <span class="nav-label">الصفحات المرتبطة بالإكسل</span>
-      <nav class="nav-menu" id="sidebar-nav">
-        <button class="nav-btn active" data-sheet="ملخص_تنفيذي">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
-          ملخص_تنفيذي
-        </button>
-        <button class="nav-btn" data-sheet="الخامات">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-          الخامات
-        </button>
-        <button class="nav-btn" data-sheet="الاسطمبات">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
-          الاسطمبات
-        </button>
-        <button class="nav-btn" data-sheet="الماكينات">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          الماكينات
-        </button>
-        <button class="nav-btn" data-sheet="الإنتاج">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7 4V7l7 4v10"/></svg>
-          الإنتاج
-        </button>
-        <button class="nav-btn" data-sheet="العمالة">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          العمالة
-        </button>
-        <button class="nav-btn" data-sheet="العملاء_والحسابات">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          العملاء_والحسابات
-        </button>
-        <button class="nav-btn" data-sheet="الحسابات_العامة">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          الحسابات_العامة
-        </button>
-      </nav>
-    </aside>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
