@@ -14,23 +14,24 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --primary: #2563eb;
+      --teal: #0f766e;
       --green: #16a34a;
       --red: #dc2626;
-      --slate: #475569;
+      --amber: #d97706;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); }
 
-    /* مستطيل الأزرار على الشمال (في RTL العمود الثاني هو الشمال) */
+    /* في RTL العمود الثاني (270px) هو المستطيل الرأسي على الشمال */
     .app-shell {
       display: grid;
-      grid-template-columns: 1fr 260px;
+      grid-template-columns: 1fr 270px;
       min-height: 100vh;
     }
 
     .main-content {
-      padding: 22px 26px;
+      padding: 20px 24px;
       overflow-x: auto;
     }
 
@@ -40,55 +41,77 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 18px;
+      flex-wrap: wrap;
     }
 
-    .topbar h1 { font-size: 22px; font-weight: 800; }
-    .subtitle { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .topbar h1 { font-size: 21px; font-weight: 800; }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
-    .btn-primary, .btn-outline {
+    .upload-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 10px 16px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      border: none;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .upload-btn:hover { opacity: 0.92; }
 
+    .status-banner {
+      display: none;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    /* المستطيل الرأسي على الشمال (أوراق الإكسل بالترتيب) */
     .sidebar {
       background: var(--sidebar);
       color: #fff;
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 14px;
       position: sticky;
       top: 0;
       height: 100vh;
+      overflow-y: auto;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding-bottom: 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
     }
 
     .logo-box {
-      width: 44px; height: 44px; border-radius: 12px;
+      width: 42px; height: 42px; border-radius: 10px;
       background: linear-gradient(135deg, #2563eb, #0ea5e9);
       display: grid; place-items: center;
-      font-weight: 900; font-size: 18px; color: #fff;
-      flex-shrink: 0;
+      font-weight: 900; font-size: 18px; color: #fff; flex-shrink: 0;
     }
 
-    .brand h2 { font-size: 16px; }
+    .brand h2 { font-size: 15px; }
     .brand span { font-size: 12px; color: #94a3b8; }
+
+    .nav-label {
+      font-size: 11px;
+      color: #94a3b8;
+      padding: 0 8px;
+      margin-top: 4px;
+    }
 
     .nav-menu { display: flex; flex-direction: column; gap: 6px; }
 
@@ -111,7 +134,7 @@
 
     .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
     .nav-btn:hover, .nav-btn.active { background: var(--sidebar-hover); color: #fff; }
-    .nav-btn.upload-highlight { margin-top: 10px; background: var(--primary); color: #fff; }
+    .nav-btn.active { border-right: 4px solid #38bdf8; }
 
     /* مربعات الحالة النهائية أعلى اليمين */
     .kpi-grid {
@@ -126,11 +149,11 @@
       padding: 16px 18px;
       border-radius: 14px;
       border-right: 5px solid var(--primary);
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
     .kpi-card.green { border-right-color: var(--green); }
     .kpi-card.red { border-right-color: var(--red); }
-    .kpi-card.slate { border-right-color: var(--slate); }
+    .kpi-card.amber { border-right-color: var(--amber); }
     .kpi-card span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     .kpi-card strong { font-size: 22px; font-weight: 800; }
 
@@ -148,223 +171,210 @@
       background: var(--panel);
       padding: 18px;
       border-radius: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
     }
-    .card h3 { font-size: 15px; margin-bottom: 12px; }
-
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 10px;
-    }
-
-    .quick-btn {
-      display: flex; align-items: center; gap: 10px;
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; font-size: 14px; font-weight: 700;
-      cursor: pointer; text-align: right;
-    }
-    .quick-btn:hover { border-color: var(--primary); }
-    .quick-btn svg { width: 18px; height: 18px; color: var(--primary); }
-
-    .sheet-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; gap: 10px;
-    }
+    .card h3 { font-size: 15px; margin-bottom: 12px; color: #1e293b; }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-    th { background: #f8fafc; color: #334155; font-weight: 700; }
-    .empty-msg { color: var(--muted); text-align: center; padding: 24px 0; }
+    th { background: var(--teal); color: #fff; font-weight: 700; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .empty-msg { color: var(--muted); text-align: center; padding: 26px 0; font-size: 14px; }
 
-    .field { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; font-size: 14px; font-weight: 600; }
-    .field select { padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; }
-
-    .dropzone {
-      display: block; border: 2px dashed #93c5fd; background: #eff6ff; color: #1d4ed8;
-      text-align: center; padding: 28px; border-radius: 14px; cursor: pointer; font-weight: 700;
+    /* كارت اختيار العميل */
+    .client-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
-    .status-msg { margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--green); }
+    .client-bar select {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      min-width: 220px;
+      background: #fff;
+    }
+
+    .client-details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .client-stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .client-stat span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .client-stat strong { font-size: 17px; }
 
     @media (max-width: 860px) {
       .app-shell { grid-template-columns: 1fr; }
       .sidebar { position: static; height: auto; }
-      .nav-menu { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+      .nav-menu { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
       .nav-btn { width: auto; white-space: nowrap; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- الجزء الأيمن: الحالة النهائية + الجرافات + الصفحات -->
+    <!-- الجزء الأيمن: البيانات + مربعات الحالة + الجرافات -->
     <main class="main-content">
       <header class="topbar">
         <div>
-          <h1 id="page-title">لوحة التحكم الرئيسية</h1>
-          <p class="subtitle">نظام إدارة مصنع حقن وخامات البلاستيك — مدعوم بشيتات Excel</p>
+          <h1 id="page-title">ملخص تنفيذي</h1>
+          <p class="subtitle">نظام إدارة حقن وتجارة خامات البلاستيك — تحديث آلي كامل من ملف Excel</p>
         </div>
-        <button class="btn-primary" onclick="goToPage('upload')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 5v14M5 12h14"/></svg>
-          رفع شيت Excel
-        </button>
+        <div>
+          <label class="upload-btn" for="excel-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            رفع شيت Excel بالكامل
+          </label>
+          <input type="file" id="excel-input" accept=".xlsx,.xls" hidden />
+        </div>
       </header>
 
+      <div id="status-banner" class="status-banner"></div>
+
+      <!-- مربعات الحالة النهائية أعلى اليمين -->
       <section class="kpi-grid">
         <div class="kpi-card">
-          <span>صافي الرصيد النهائي</span>
+          <span>صافي الربح / الرصيد (ج.م)</span>
           <strong id="kpi-net">0.00</strong>
         </div>
         <div class="kpi-card green">
-          <span>إجمالي الإيرادات</span>
+          <span>إجمالي الإيرادات (ج.م)</span>
           <strong id="kpi-income">0.00</strong>
         </div>
         <div class="kpi-card red">
-          <span>إجمالي المصروفات</span>
+          <span>إجمالي المصروفات (ج.م)</span>
           <strong id="kpi-expense">0.00</strong>
         </div>
-        <div class="kpi-card slate">
-          <span>مخزون الخامات (كجم)</span>
+        <div class="kpi-card amber">
+          <span>صافي مخزون الخامات (كجم)</span>
           <strong id="kpi-stock">0.0</strong>
         </div>
       </section>
 
-      <section class="page active" id="page-home">
+      <!-- صفحة ملخص_تنفيذي -->
+      <section class="page active" id="page-ملخص_تنفيذي">
         <div class="charts-grid">
           <div class="card">
-            <h3>الإيرادات مقابل المصروفات</h3>
+            <h3>الإيرادات مقابل المصروفات وصافي الربح</h3>
             <canvas id="financeChart"></canvas>
           </div>
           <div class="card">
-            <h3>توزيع الخامات / الإنتاج</h3>
-            <canvas id="breakdownChart"></canvas>
+            <h3>توزيع حركات الخامات (كجم)</h3>
+            <canvas id="materialsChart"></canvas>
           </div>
         </div>
-
-        <div class="quick-grid">
-          <button class="quick-btn" onclick="goToPage('materials')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-            الخامات
-          </button>
-          <button class="quick-btn" onclick="goToPage('molds')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
-            الاسطمبات
-          </button>
-          <button class="quick-btn" onclick="goToPage('machines')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            الماكينات
-          </button>
-          <button class="quick-btn" onclick="goToPage('production')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7 4V7l7 4v10"/></svg>
-            الإنتاج
-          </button>
-          <button class="quick-btn" onclick="goToPage('labor')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-            العمالة
-          </button>
-          <button class="quick-btn" onclick="goToPage('finance')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            الحسابات
-          </button>
-        </div>
-      </section>
-
-      <section class="page" id="page-materials">
-        <div class="sheet-bar"><h3>بيانات شيت الخامات</h3><button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button></div>
-        <div class="card table-wrap" id="table-materials"><p class="empty-msg">لم يتم رفع شيت الخامات بعد.</p></div>
-      </section>
-
-      <section class="page" id="page-molds">
-        <div class="sheet-bar"><h3>بيانات شيت الاسطمبات</h3><button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button></div>
-        <div class="card table-wrap" id="table-molds"><p class="empty-msg">لم يتم رفع شيت الاسطمبات بعد.</p></div>
-      </section>
-
-      <section class="page" id="page-machines">
-        <div class="sheet-bar"><h3>بيانات شيت الماكينات</h3><button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button></div>
-        <div class="card table-wrap" id="table-machines"><p class="empty-msg">لم يتم رفع شيت الماكينات بعد.</p></div>
-      </section>
-
-      <section class="page" id="page-production">
-        <div class="sheet-bar"><h3>بيانات شيت الإنتاج</h3><button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button></div>
-        <div class="card table-wrap" id="table-production"><p class="empty-msg">لم يتم رفع شيت الإنتاج بعد.</p></div>
-      </section>
-
-      <section class="page" id="page-labor">
-        <div class="sheet-bar"><h3>بيانات شيت العمالة</h3><button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button></div>
-        <div class="card table-wrap" id="table-labor"><p class="empty-msg">لم يتم رفع شيت العمالة بعد.</p></div>
-      </section>
-
-      <section class="page" id="page-finance">
-        <div class="sheet-bar"><h3>بيانات شيت الحسابات</h3><button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button></div>
-        <div class="card table-wrap" id="table-finance"><p class="empty-msg">لم يتم رفع شيت الحسابات بعد.</p></div>
-      </section>
-
-      <section class="page" id="page-upload">
         <div class="card">
-          <h3>رفع وتحديث شيت Excel</h3>
-          <p class="subtitle">اختر القسم ثم ارفع ملف <strong>.xlsx</strong> أو <strong>.csv</strong> لتحديث الجداول والمربعات والجرافات فوراً.</p>
-          <label class="field">
-            القسم المستهدف
-            <select id="upload-target">
-              <option value="finance">الحسابات</option>
-              <option value="materials">الخامات</option>
-              <option value="molds">الاسطمبات</option>
-              <option value="machines">الماكينات</option>
-              <option value="production">الإنتاج</option>
-              <option value="labor">العمالة</option>
-            </select>
-          </label>
-          <label class="dropzone" for="sheet-file">
-            اضغط لاختيار ملف Excel أو CSV
-            <input type="file" id="sheet-file" accept=".xlsx,.xls,.csv" hidden />
-          </label>
-          <p id="upload-status" class="status-msg"></p>
+          <h3>مؤشرات سريعة للتشغيل</h3>
+          <div class="client-details-grid">
+            <div class="client-stat"><span>عدد الماكينات</span><strong id="stat-machines">0</strong></div>
+            <div class="client-stat"><span>عدد الاسطمبات</span><strong id="stat-molds">0</strong></div>
+            <div class="client-stat"><span>أوامر الإنتاج</span><strong id="stat-prod">0</strong></div>
+            <div class="client-stat"><span>إجمالي أرصدة العملاء المتبقية</span><strong id="stat-clients-due">0.00</strong></div>
+          </div>
         </div>
+      </section>
+
+      <!-- صفحة الخامات -->
+      <section class="page" id="page-الخامات">
+        <div class="card table-wrap" id="table-الخامات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الخامات تلقائياً.</p></div>
+      </section>
+
+      <!-- صفحة الاسطمبات -->
+      <section class="page" id="page-الاسطمبات">
+        <div class="card table-wrap" id="table-الاسطمبات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الاسطمبات تلقائياً.</p></div>
+      </section>
+
+      <!-- صفحة الماكينات -->
+      <section class="page" id="page-الماكينات">
+        <div class="card table-wrap" id="table-الماكينات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الماكينات تلقائياً.</p></div>
+      </section>
+
+      <!-- صفحة الإنتاج -->
+      <section class="page" id="page-الإنتاج">
+        <div class="card table-wrap" id="table-الإنتاج"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات أوامر الإنتاج تلقائياً.</p></div>
+      </section>
+
+      <!-- صفحة العمالة -->
+      <section class="page" id="page-العمالة">
+        <div class="card table-wrap" id="table-العمالة"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات العمالة تلقائياً.</p></div>
+      </section>
+
+      <!-- صفحة العملاء_والحسابات (اختيار عميل على حدة + كشف حسابه الكامل) -->
+      <section class="page" id="page-العملاء_والحسابات">
+        <div class="card">
+          <h3>اختيار العميل وعرض حسابه بالتفصيل</h3>
+          <div class="client-bar">
+            <label for="client-select">اختر العميل:</label>
+            <select id="client-select" onchange="renderSelectedClient()">
+              <option value="">-- ارفع ملف الإكسل أولاً --</option>
+            </select>
+          </div>
+          <div id="client-details" class="client-details-grid"></div>
+        </div>
+        <div class="card table-wrap" id="table-العملاء_والحسابات"><p class="empty-msg">ارفع ملف الإكسل لعرض جدول العملاء والحسابات.</p></div>
+      </section>
+
+      <!-- صفحة الحسابات_العامة -->
+      <section class="page" id="page-الحسابات_العامة">
+        <div class="card table-wrap" id="table-الحسابات_العامة"><p class="empty-msg">ارفع ملف الإكسل لعرض دفتر الإيرادات والمصروفات.</p></div>
       </section>
     </main>
 
-    <!-- مستطيل الأزرار على الشمال -->
+    <!-- المستطيل الرأسي على الشمال مطابق لأوراق الإكسل -->
     <aside class="sidebar">
       <div class="brand">
         <div class="logo-box">M</div>
         <div>
           <h2>إدارة المصنع</h2>
-          <span>Excel Dashboard</span>
+          <span>أوراق ملف Excel</span>
         </div>
       </div>
 
-      <nav class="nav-menu">
-        <button class="nav-btn active" data-page="home">
+      <span class="nav-label">الصفحات المرتبطة بالإكسل</span>
+      <nav class="nav-menu" id="sidebar-nav">
+        <button class="nav-btn active" data-sheet="ملخص_تنفيذي">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
-          الرئيسية
+          ملخص_تنفيذي
         </button>
-        <button class="nav-btn" data-page="materials">
+        <button class="nav-btn" data-sheet="الخامات">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
           الخامات
         </button>
-        <button class="nav-btn" data-page="molds">
+        <button class="nav-btn" data-sheet="الاسطمبات">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
           الاسطمبات
         </button>
-        <button class="nav-btn" data-page="machines">
+        <button class="nav-btn" data-sheet="الماكينات">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           الماكينات
         </button>
-        <button class="nav-btn" data-page="production">
+        <button class="nav-btn" data-sheet="الإنتاج">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7 4V7l7 4v10"/></svg>
           الإنتاج
         </button>
-        <button class="nav-btn" data-page="labor">
+        <button class="nav-btn" data-sheet="العمالة">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
           العمالة
         </button>
-        <button class="nav-btn" data-page="finance">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          الحسابات
+        <button class="nav-btn" data-sheet="العملاء_والحسابات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          العملاء_والحسابات
         </button>
-        <button class="nav-btn upload-highlight" data-page="upload">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          رفع شيت Excel
+        <button class="nav-btn" data-sheet="الحسابات_العامة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          الحسابات_العامة
         </button>
       </nav>
     </aside>
@@ -373,31 +383,22 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
-    const titles = {
-      home: "لوحة التحكم الرئيسية",
-      materials: "الخامات",
-      molds: "الاسطمبات",
-      machines: "الماكينات",
-      production: "الإنتاج",
-      labor: "العمالة",
-      finance: "الحسابات",
-      upload: "رفع شيت Excel"
-    };
-
-    let financeChart, breakdownChart;
+    const SHEETS = ["ملخص_تنفيذي", "الخامات", "الاسطمبات", "الماكينات", "الإنتاج", "العمالة", "العملاء_والحسابات", "الحسابات_العامة"];
+    let clientsData = [];
+    let financeChart, materialsChart;
 
     function initCharts() {
       if (typeof Chart === "undefined") return;
       financeChart = new Chart(document.getElementById("financeChart"), {
         type: "bar",
         data: {
-          labels: ["الإيرادات", "المصروفات", "الصافي"],
+          labels: ["الإيرادات", "المصروفات", "صافي الربح"],
           datasets: [{ data: [0, 0, 0], backgroundColor: ["#16a34a", "#dc2626", "#2563eb"], borderRadius: 8 }]
         },
         options: { responsive: true, plugins: { legend: { display: false } } }
       });
 
-      breakdownChart = new Chart(document.getElementById("breakdownChart"), {
+      materialsChart = new Chart(document.getElementById("materialsChart"), {
         type: "doughnut",
         data: {
           labels: ["لا توجد بيانات بعد"],
@@ -407,72 +408,143 @@
       });
     }
 
-    function goToPage(page) {
+    function goToSheet(sheetName) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(`page-${page}`)?.classList.add("active");
-      document.querySelector(`.nav-btn[data-page="${page}"]`)?.classList.add("active");
-      document.getElementById("page-title").textContent = titles[page] || "لوحة التحكم";
+      document.getElementById(`page-${sheetName}`)?.classList.add("active");
+      document.querySelector(`.nav-btn[data-sheet="${sheetName}"]`)?.classList.add("active");
+      document.getElementById("page-title").textContent = sheetName.replace(/_/g, " ");
     }
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => goToPage(btn.dataset.page));
+      btn.addEventListener("click", () => goToSheet(btn.dataset.sheet));
     });
 
-    document.getElementById("sheet-file").addEventListener("change", function (e) {
+    function toNum(val) {
+      const n = parseFloat(String(val ?? "").replace(/,/g, ""));
+      return isNaN(n) ? 0 : n;
+    }
+
+    // قراءة جدول أي ورقة مع تخطي صفوف العنوان (يبدأ من صف الرؤوس رقم 4 -> index 3)
+    function extractTableRows(sheet) {
+      const allRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+      if (allRows.length <= 3) return { header: [], body: [] };
+      const header = allRows[3];
+      const body = allRows.slice(4).filter(r => r.some(c => String(c).trim() !== "") && String(r[0]).trim() !== "الإجمالي");
+      return { header, body };
+    }
+
+    function renderTable(targetId, header, body) {
+      const container = document.getElementById(targetId);
+      if (!container) return;
+      if (!header.length || !body.length) {
+        container.innerHTML = `<p class="empty-msg">لا توجد بيانات في هذه الورقة.</p>`;
+        return;
+      }
+      const ths = header.map(h => `<th>${h}</th>`).join("");
+      const trs = body.map(r => `<tr>${header.map((_, i) => `<td>${r[i] ?? ""}</td>`).join("")}</tr>`).join("");
+      container.innerHTML = `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function populateClients(body) {
+      clientsData = body;
+      const select = document.getElementById("client-select");
+      select.innerHTML = `<option value="">-- اختر عميل --</option>` +
+        body.map((r, idx) => `<option value="${idx}">${r[1] || r[0]}</option>`).join("");
+      let totalDue = 0;
+      body.forEach(r => totalDue += toNum(r[6]));
+      document.getElementById("stat-clients-due").textContent = totalDue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("client-details").innerHTML = "";
+    }
+
+    function renderSelectedClient() {
+      const idx = document.getElementById("client-select").value;
+      const box = document.getElementById("client-details");
+      if (idx === "" || !clientsData[idx]) {
+        box.innerHTML = "";
+        return;
+      }
+      const r = clientsData[idx];
+      box.innerHTML = `
+        <div class="client-stat"><span>كود العميل</span><strong>${r[0] || "-"}</strong></div>
+        <div class="client-stat"><span>اسم العميل</span><strong>${r[1] || "-"}</strong></div>
+        <div class="client-stat"><span>الهاتف</span><strong>${r[2] || "-"}</strong></div>
+        <div class="client-stat"><span>نوع التعامل</span><strong>${r[3] || "-"}</strong></div>
+        <div class="client-stat"><span>إجمالي الفواتير</span><strong>${toNum(r[4]).toLocaleString("en-US", { minimumFractionDigits: 2 })} ج.م</strong></div>
+        <div class="client-stat"><span>إجمالي المدفوع</span><strong>${toNum(r[5]).toLocaleString("en-US", { minimumFractionDigits: 2 })} ج.م</strong></div>
+        <div class="client-stat"><span>الرصيد المتبقي</span><strong>${toNum(r[6]).toLocaleString("en-US", { minimumFractionDigits: 2 })} ج.م</strong></div>
+        <div class="client-stat"><span>حالة الحساب</span><strong>${r[7] || "-"}</strong></div>
+      `;
+    }
+
+    document.getElementById("excel-input").addEventListener("change", function (e) {
       const file = e.target.files[0];
       if (!file || typeof XLSX === "undefined") return;
-      const target = document.getElementById("upload-target").value;
+
       const reader = new FileReader();
       reader.onload = function (evt) {
-        const workbook = XLSX.read(new Uint8Array(evt.target.result), { type: "array" });
-        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
-        if (!rows.length) return;
-        const [header, ...body] = rows;
-        const ths = header.map(h => `<th>${h ?? ""}</th>`).join("");
-        const trs = body.map(r => `<tr>${header.map((_, i) => `<td>${r[i] ?? ""}</td>`).join("")}</tr>`).join("");
-        document.getElementById(`table-${target}`).innerHTML = `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
-        updateSummaryAndCharts(target, body);
-        document.getElementById("upload-status").textContent = `تم تحديث "${titles[target]}" من "${file.name}" (${body.length} صف).`;
+        const wb = XLSX.read(new Uint8Array(evt.target.result), { type: "array" });
+        let loadedCount = 0;
+
+        SHEETS.forEach(sheetName => {
+          if (!wb.Sheets[sheetName]) return;
+          loadedCount++;
+          const { header, body } = extractTableRows(wb.Sheets[sheetName]);
+
+          if (sheetName !== "ملخص_تنفيذي") {
+            renderTable(`table-${sheetName}`, header, body);
+          }
+
+          if (sheetName === "الماكينات") document.getElementById("stat-machines").textContent = body.length;
+          if (sheetName === "الاسطمبات") document.getElementById("stat-molds").textContent = body.length;
+          if (sheetName === "الإنتاج") document.getElementById("stat-prod").textContent = body.length;
+          if (sheetName === "العملاء_والحسابات") populateClients(body);
+
+          if (sheetName === "الحسابات_العامة") {
+            let income = 0, expense = 0;
+            body.forEach(r => {
+              const type = String(r[1] || "");
+              const amount = toNum(r[3]);
+              if (type.includes("مصروف")) expense += amount;
+              else if (type.includes("إيراد")) income += amount;
+            });
+            const net = income - expense;
+            document.getElementById("kpi-income").textContent = income.toLocaleString("en-US", { minimumFractionDigits: 2 });
+            document.getElementById("kpi-expense").textContent = expense.toLocaleString("en-US", { minimumFractionDigits: 2 });
+            document.getElementById("kpi-net").textContent = net.toLocaleString("en-US", { minimumFractionDigits: 2 });
+            if (financeChart) {
+              financeChart.data.datasets[0].data = [income, expense, net];
+              financeChart.update();
+            }
+          }
+
+          if (sheetName === "الخامات") {
+            let stock = 0;
+            const byType = {};
+            body.forEach(r => {
+              const mat = String(r[1] || "أخرى");
+              const move = String(r[3] || "");
+              const qty = toNum(r[4]);
+              const effect = move.includes("شراء") ? qty : -qty;
+              stock += effect;
+              byType[mat] = (byType[mat] || 0) + effect;
+            });
+            document.getElementById("kpi-stock").textContent = stock.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            if (materialsChart) {
+              materialsChart.data.labels = Object.keys(byType);
+              materialsChart.data.datasets[0].data = Object.values(byType).map(v => Math.max(v, 0));
+              materialsChart.data.datasets[0].backgroundColor = ["#2563eb", "#0f766e", "#f59e0b", "#8b5cf6", "#ec4899", "#64748b"];
+              materialsChart.update();
+            }
+          }
+        });
+
+        const banner = document.getElementById("status-banner");
+        banner.style.display = "block";
+        banner.textContent = `تم رفع الملف "${file.name}" وتحديث ${loadedCount} أوراق عمل وتوزيع الخامات والحسابات والعملاء تلقائياً.`;
       };
       reader.readAsArrayBuffer(file);
     });
-
-    function updateSummaryAndCharts(target, body) {
-      if (target === "finance" && financeChart) {
-        let income = 0, expense = 0;
-        body.forEach(row => {
-          const text = row.join(" ");
-          const nums = row.map(v => parseFloat(String(v).replace(/,/g, ""))).filter(n => !isNaN(n));
-          const val = nums.length ? nums[nums.length - 1] : 0;
-          if (/مصروف|expense|خصم|سحب/i.test(text)) expense += val;
-          else income += val;
-        });
-        const net = income - expense;
-        document.getElementById("kpi-income").textContent = income.toFixed(2);
-        document.getElementById("kpi-expense").textContent = expense.toFixed(2);
-        document.getElementById("kpi-net").textContent = net.toFixed(2);
-        financeChart.data.datasets[0].data = [income, expense, net];
-        financeChart.update();
-      }
-
-      if ((target === "materials" || target === "production") && breakdownChart) {
-        const labels = [], values = [];
-        let totalStock = 0;
-        body.slice(0, 8).forEach(row => {
-          const nums = row.map(v => parseFloat(String(v).replace(/,/g, ""))).filter(n => !isNaN(n));
-          const val = nums.length ? nums[nums.length - 1] : 1;
-          labels.push(String(row[0] ?? "بند"));
-          values.push(val);
-          if (target === "materials") totalStock += val;
-        });
-        if (target === "materials") document.getElementById("kpi-stock").textContent = totalStock.toFixed(1);
-        breakdownChart.data.labels = labels;
-        breakdownChart.data.datasets[0].data = values;
-        breakdownChart.data.datasets[0].backgroundColor = ["#2563eb","#16a34a","#f59e0b","#8b5cf6","#06b6d4","#ec4899","#64748b","#ef4444"];
-        breakdownChart.update();
-      }
-    }
 
     initCharts();
   </script>
