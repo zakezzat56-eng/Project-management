@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>واجهة إدارة مصنع حقن البلاستيك</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- باقي الصفحة على اليمين -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">لوحة التحكم الرئيسية</h1>
+          <p class="subtitle">عرض حي لبيانات شيتات Excel والجرافات</p>
+        </div>
+        <button class="btn-primary" onclick="goToPage('upload')">+ رفع شيت Excel</button>
+      </header>
+
+      <!-- مربعات الحالة النهائية أعلى اليمين -->
+      <section class="kpi-grid">
+        <div class="kpi-card accent-blue">
+          <span>صافي الرصيد النهائي</span>
+          <strong id="kpi-net">0.00</strong>
+        </div>
+        <div class="kpi-card accent-green">
+          <span>إجمالي الإيرادات</span>
+          <strong id="kpi-income">0.00</strong>
+        </div>
+        <div class="kpi-card accent-red">
+          <span>إجمالي المصروفات</span>
+          <strong id="kpi-expense">0.00</strong>
+        </div>
+        <div class="kpi-card accent-slate">
+          <span>مخزون الخامات (كجم)</span>
+          <strong id="kpi-stock">0.0</strong>
+        </div>
+      </section>
+
+      <!-- صفحة الرئيسية: الجرافات + أزرار الوصول السريع -->
+      <section class="page active" id="page-home">
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>الإيرادات مقابل المصروفات</h3>
+            <canvas id="financeChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>توزيع الخامات / الإنتاج</h3>
+            <canvas id="breakdownChart"></canvas>
+          </div>
+        </div>
+
+        <div class="quick-grid">
+          <button class="quick-btn" onclick="goToPage('materials')">📦 الخامات</button>
+          <button class="quick-btn" onclick="goToPage('molds')">🔩 الاسطمبات</button>
+          <button class="quick-btn" onclick="goToPage('machines')">⚙️ الماكينات</button>
+          <button class="quick-btn" onclick="goToPage('production')">🏭 الإنتاج</button>
+          <button class="quick-btn" onclick="goToPage('labor')">👷 العمالة</button>
+          <button class="quick-btn" onclick="goToPage('finance')">💰 الحسابات</button>
+        </div>
+      </section>
+
+      <!-- صفحات الأقسام -->
+      <section class="page" id="page-materials">
+        <div class="sheet-bar">
+          <h3>بيانات شيت الخامات</h3>
+          <button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button>
+        </div>
+        <div class="table-card" id="table-materials">
+          <p class="empty-msg">لم يتم رفع شيت الخامات بعد.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-molds">
+        <div class="sheet-bar">
+          <h3>بيانات شيت الاسطمبات</h3>
+          <button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button>
+        </div>
+        <div class="table-card" id="table-molds">
+          <p class="empty-msg">لم يتم رفع شيت الاسطمبات بعد.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-machines">
+        <div class="sheet-bar">
+          <h3>بيانات شيت الماكينات</h3>
+          <button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button>
+        </div>
+        <div class="table-card" id="table-machines">
+          <p class="empty-msg">لم يتم رفع شيت الماكينات بعد.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-production">
+        <div class="sheet-bar">
+          <h3>بيانات شيت الإنتاج</h3>
+          <button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button>
+        </div>
+        <div class="table-card" id="table-production">
+          <p class="empty-msg">لم يتم رفع شيت الإنتاج بعد.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-labor">
+        <div class="sheet-bar">
+          <h3>بيانات شيت العمالة</h3>
+          <button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button>
+        </div>
+        <div class="table-card" id="table-labor">
+          <p class="empty-msg">لم يتم رفع شيت العمالة بعد.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-finance">
+        <div class="sheet-bar">
+          <h3>بيانات شيت الحسابات</h3>
+          <button class="btn-outline" onclick="goToPage('upload')">تحديث من Excel</button>
+        </div>
+        <div class="table-card" id="table-finance">
+          <p class="empty-msg">لم يتم رفع شيت الحسابات بعد.</p>
+        </div>
+      </section>
+
+      <!-- صفحة رفع الشيتات -->
+      <section class="page" id="page-upload">
+        <div class="upload-card">
+          <h3>رفع وتحديث شيت Excel</h3>
+          <p>اختر القسم ثم ارفع ملف <strong>.xlsx</strong> أو <strong>.csv</strong> لتحديث الجداول والمربعات والجرافات فوراً.</p>
+
+          <label class="field">
+            القسم المستهدف
+            <select id="upload-target">
+              <option value="finance">الحسابات (يحدّث الإيرادات/المصروفات/الرصيد)</option>
+              <option value="materials">الخامات (يحدّث المخزون والجراف)</option>
+              <option value="molds">الاسطمبات</option>
+              <option value="machines">الماكينات</option>
+              <option value="production">الإنتاج (يحدّث جراف التوزيع)</option>
+              <option value="labor">العمالة</option>
+            </select>
+          </label>
+
+          <label class="dropzone" for="sheet-file">
+            <span>اضغط لاختيار ملف Excel أو CSV</span>
+            <input type="file" id="sheet-file" accept=".xlsx,.xls,.csv" hidden>
+          </label>
+
+          <p id="upload-status" class="status-msg"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- مستطيل الأزرار على الشمال -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="assets/brand/logo.png" alt="شعار الشركة" class="logo">
+        <div>
+          <h2>إدارة المصنع</h2>
+          <span>Excel Dashboard</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-page="home">الرئيسية</button>
+        <button class="nav-btn" data-page="materials">الخامات</button>
+        <button class="nav-btn" data-page="molds">الاسطمبات</button>
+        <button class="nav-btn" data-page="machines">الماكينات</button>
+        <button class="nav-btn" data-page="production">الإنتاج</button>
+        <button class="nav-btn" data-page="labor">العمالة</button>
+        <button class="nav-btn" data-page="finance">الحسابات</button>
+        <button class="nav-btn upload-highlight" data-page="upload">رفع شيت Excel</button>
+      </nav>
+    </aside>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
