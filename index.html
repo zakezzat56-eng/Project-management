@@ -23,17 +23,19 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); }
 
-    /* تثبيت الشمال لـ "إدارة المصنع" واليمين لـ "الملخص والمحتوى" */
+    /* Flex LTR صريح لتثبيت الشريط الأسود على الشمال والمحتوى على اليمين */
     .app-shell {
-      display: grid;
-      grid-template-columns: 270px minmax(0, 1fr);
+      display: flex;
+      flex-direction: row;
       direction: ltr;
       min-height: 100vh;
+      width: 100%;
     }
 
-    /* المستطيل الرأسي على الشمال */
     .sidebar {
-      grid-column: 1;
+      order: 1;
+      flex: 0 0 270px;
+      width: 270px;
       direction: rtl;
       background: var(--sidebar);
       color: #fff;
@@ -45,15 +47,14 @@
       top: 0;
       height: 100vh;
       overflow-y: auto;
-      border-left: 1px solid rgba(255,255,255,0.08);
     }
 
-    /* الجزء الأيمن: الملخص والجرافات والصفحات */
     .main-content {
-      grid-column: 2;
+      order: 2;
+      flex: 1 1 auto;
+      min-width: 0;
       direction: rtl;
       padding: 20px 24px;
-      overflow-x: auto;
     }
 
     .topbar {
@@ -81,7 +82,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .upload-btn:hover { opacity: 0.92; }
 
     .status-banner {
       display: none;
@@ -113,18 +113,8 @@
     .brand h2 { font-size: 15px; }
     .brand span { font-size: 12px; color: #94a3b8; }
 
-    .nav-label {
-      font-size: 11px;
-      color: #94a3b8;
-      padding: 0 8px;
-      margin-top: 4px;
-    }
-
-    .nav-menu {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .nav-label { font-size: 11px; color: #94a3b8; padding: 0 8px; }
+    .nav-menu { display: flex; flex-direction: column; gap: 6px; }
 
     .nav-btn {
       display: flex;
@@ -140,7 +130,6 @@
       cursor: pointer;
       font-size: 14px;
       font-weight: 600;
-      transition: 0.15s;
     }
 
     .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
@@ -193,49 +182,23 @@
     tr:nth-child(even) td { background: #f8fafc; }
     .empty-msg { color: var(--muted); text-align: center; padding: 26px 0; font-size: 14px; }
 
-    .client-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .client-bar select {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 14px;
-      min-width: 220px;
-      background: #fff;
-    }
+    .client-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .client-bar select { padding: 9px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; min-width: 220px; background: #fff; }
 
-    .client-details-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-top: 8px;
-    }
-    .client-stat {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
+    .client-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 8px; }
+    .client-stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .client-stat span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     .client-stat strong { font-size: 17px; }
 
     @media (max-width: 860px) {
-      .app-shell { grid-template-columns: 1fr; direction: rtl; }
-      .sidebar, .main-content { grid-column: 1; }
-      .sidebar { position: static; height: auto; border-left: none; border-bottom: 1px solid rgba(255,255,255,0.12); }
-      .nav-menu { flex-direction: column; }
-      .nav-btn { width: 100%; }
+      .app-shell { flex-direction: column; }
+      .sidebar { flex: none; width: 100%; position: static; height: auto; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- الشمال: إدارة المصنع (قائمة رأسية) -->
+    <!-- الشمال: الشريط الأسود الرأسي -->
     <aside class="sidebar">
       <div class="brand">
         <div class="logo-box">M</div>
@@ -282,7 +245,7 @@
       </nav>
     </aside>
 
-    <!-- اليمين: الملخص التنفيذي + الجرافات + الصفحات -->
+    <!-- اليمين: الملخص والجرافات والصفحات -->
     <main class="main-content">
       <header class="topbar">
         <div>
@@ -301,34 +264,16 @@
       <div id="status-banner" class="status-banner"></div>
 
       <section class="kpi-grid">
-        <div class="kpi-card">
-          <span>صافي الربح / الرصيد (ج.م)</span>
-          <strong id="kpi-net">0.00</strong>
-        </div>
-        <div class="kpi-card green">
-          <span>إجمالي الإيرادات (ج.م)</span>
-          <strong id="kpi-income">0.00</strong>
-        </div>
-        <div class="kpi-card red">
-          <span>إجمالي المصروفات (ج.م)</span>
-          <strong id="kpi-expense">0.00</strong>
-        </div>
-        <div class="kpi-card amber">
-          <span>صافي مخزون الخامات (كجم)</span>
-          <strong id="kpi-stock">0.0</strong>
-        </div>
+        <div class="kpi-card"><span>صافي الربح / الرصيد (ج.م)</span><strong id="kpi-net">0.00</strong></div>
+        <div class="kpi-card green"><span>إجمالي الإيرادات (ج.م)</span><strong id="kpi-income">0.00</strong></div>
+        <div class="kpi-card red"><span>إجمالي المصروفات (ج.م)</span><strong id="kpi-expense">0.00</strong></div>
+        <div class="kpi-card amber"><span>صافي مخزون الخامات (كجم)</span><strong id="kpi-stock">0.0</strong></div>
       </section>
 
       <section class="page active" id="page-ملخص_تنفيذي">
         <div class="charts-grid">
-          <div class="card">
-            <h3>الإيرادات مقابل المصروفات وصافي الربح</h3>
-            <canvas id="financeChart"></canvas>
-          </div>
-          <div class="card">
-            <h3>توزيع حركات الخامات (كجم)</h3>
-            <canvas id="materialsChart"></canvas>
-          </div>
+          <div class="card"><h3>الإيرادات مقابل المصروفات وصافي الربح</h3><canvas id="financeChart"></canvas></div>
+          <div class="card"><h3>توزيع حركات الخامات (كجم)</h3><canvas id="materialsChart"></canvas></div>
         </div>
         <div class="card">
           <h3>مؤشرات سريعة للتشغيل</h3>
@@ -341,25 +286,11 @@
         </div>
       </section>
 
-      <section class="page" id="page-الخامات">
-        <div class="card table-wrap" id="table-الخامات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الخامات تلقائياً.</p></div>
-      </section>
-
-      <section class="page" id="page-الاسطمبات">
-        <div class="card table-wrap" id="table-الاسطمبات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الاسطمبات تلقائياً.</p></div>
-      </section>
-
-      <section class="page" id="page-الماكينات">
-        <div class="card table-wrap" id="table-الماكينات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الماكينات تلقائياً.</p></div>
-      </section>
-
-      <section class="page" id="page-الإنتاج">
-        <div class="card table-wrap" id="table-الإنتاج"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات أوامر الإنتاج تلقائياً.</p></div>
-      </section>
-
-      <section class="page" id="page-العمالة">
-        <div class="card table-wrap" id="table-العمالة"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات العمالة تلقائياً.</p></div>
-      </section>
+      <section class="page" id="page-الخامات"><div class="card table-wrap" id="table-الخامات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الخامات تلقائياً.</p></div></section>
+      <section class="page" id="page-الاسطمبات"><div class="card table-wrap" id="table-الاسطمبات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الاسطمبات تلقائياً.</p></div></section>
+      <section class="page" id="page-الماكينات"><div class="card table-wrap" id="table-الماكينات"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات الماكينات تلقائياً.</p></div></section>
+      <section class="page" id="page-الإنتاج"><div class="card table-wrap" id="table-الإنتاج"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات أوامر الإنتاج تلقائياً.</p></div></section>
+      <section class="page" id="page-العمالة"><div class="card table-wrap" id="table-العمالة"><p class="empty-msg">ارفع ملف الإكسل لعرض بيانات العمالة تلقائياً.</p></div></section>
 
       <section class="page" id="page-العملاء_والحسابات">
         <div class="card">
@@ -375,9 +306,7 @@
         <div class="card table-wrap" id="table-العملاء_والحسابات"><p class="empty-msg">ارفع ملف الإكسل لعرض جدول العملاء والحسابات.</p></div>
       </section>
 
-      <section class="page" id="page-الحسابات_العامة">
-        <div class="card table-wrap" id="table-الحسابات_العامة"><p class="empty-msg">ارفع ملف الإكسل لعرض دفتر الإيرادات والمصروفات.</p></div>
-      </section>
+      <section class="page" id="page-الحسابات_العامة"><div class="card table-wrap" id="table-الحسابات_العامة"><p class="empty-msg">ارفع ملف الإكسل لعرض دفتر الإيرادات والمصروفات.</p></div></section>
     </main>
   </div>
 
@@ -392,19 +321,12 @@
       if (typeof Chart === "undefined") return;
       financeChart = new Chart(document.getElementById("financeChart"), {
         type: "bar",
-        data: {
-          labels: ["الإيرادات", "المصروفات", "صافي الربح"],
-          datasets: [{ data: [0, 0, 0], backgroundColor: ["#16a34a", "#dc2626", "#2563eb"], borderRadius: 8 }]
-        },
+        data: { labels: ["الإيرادات", "المصروفات", "صافي الربح"], datasets: [{ data: [0, 0, 0], backgroundColor: ["#16a34a", "#dc2626", "#2563eb"], borderRadius: 8 }] },
         options: { responsive: true, plugins: { legend: { display: false } } }
       });
-
       materialsChart = new Chart(document.getElementById("materialsChart"), {
         type: "doughnut",
-        data: {
-          labels: ["لا توجد بيانات بعد"],
-          datasets: [{ data: [1], backgroundColor: ["#cbd5e1"] }]
-        },
+        data: { labels: ["لا توجد بيانات بعد"], datasets: [{ data: [1], backgroundColor: ["#cbd5e1"] }] },
         options: { responsive: true }
       });
     }
@@ -417,9 +339,7 @@
       document.getElementById("page-title").textContent = sheetName.replace(/_/g, " ");
     }
 
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => goToSheet(btn.dataset.sheet));
-    });
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => goToSheet(btn.dataset.sheet)));
 
     function toNum(val) {
       const n = parseFloat(String(val ?? "").replace(/,/g, ""));
@@ -449,8 +369,7 @@
     function populateClients(body) {
       clientsData = body;
       const select = document.getElementById("client-select");
-      select.innerHTML = `<option value="">-- اختر عميل --</option>` +
-        body.map((r, idx) => `<option value="${idx}">${r[1] || r[0]}</option>`).join("");
+      select.innerHTML = `<option value="">-- اختر عميل --</option>` + body.map((r, idx) => `<option value="${idx}">${r[1] || r[0]}</option>`).join("");
       let totalDue = 0;
       body.forEach(r => totalDue += toNum(r[6]));
       document.getElementById("stat-clients-due").textContent = totalDue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -460,10 +379,7 @@
     function renderSelectedClient() {
       const idx = document.getElementById("client-select").value;
       const box = document.getElementById("client-details");
-      if (idx === "" || !clientsData[idx]) {
-        box.innerHTML = "";
-        return;
-      }
+      if (idx === "" || !clientsData[idx]) { box.innerHTML = ""; return; }
       const r = clientsData[idx];
       box.innerHTML = `
         <div class="client-stat"><span>كود العميل</span><strong>${r[0] || "-"}</strong></div>
@@ -480,7 +396,6 @@
     document.getElementById("excel-input").addEventListener("change", function (e) {
       const file = e.target.files[0];
       if (!file || typeof XLSX === "undefined") return;
-
       const reader = new FileReader();
       reader.onload = function (evt) {
         const wb = XLSX.read(new Uint8Array(evt.target.result), { type: "array" });
@@ -490,10 +405,7 @@
           if (!wb.Sheets[sheetName]) return;
           loadedCount++;
           const { header, body } = extractTableRows(wb.Sheets[sheetName]);
-
-          if (sheetName !== "ملخص_تنفيذي") {
-            renderTable(`table-${sheetName}`, header, body);
-          }
+          if (sheetName !== "ملخص_تنفيذي") renderTable(`table-${sheetName}`, header, body);
 
           if (sheetName === "الماكينات") document.getElementById("stat-machines").textContent = body.length;
           if (sheetName === "الاسطمبات") document.getElementById("stat-molds").textContent = body.length;
@@ -512,10 +424,7 @@
             document.getElementById("kpi-income").textContent = income.toLocaleString("en-US", { minimumFractionDigits: 2 });
             document.getElementById("kpi-expense").textContent = expense.toLocaleString("en-US", { minimumFractionDigits: 2 });
             document.getElementById("kpi-net").textContent = net.toLocaleString("en-US", { minimumFractionDigits: 2 });
-            if (financeChart) {
-              financeChart.data.datasets[0].data = [income, expense, net];
-              financeChart.update();
-            }
+            if (financeChart) { financeChart.data.datasets[0].data = [income, expense, net]; financeChart.update(); }
           }
 
           if (sheetName === "الخامات") {
