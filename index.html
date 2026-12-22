@@ -47,7 +47,7 @@
       color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
     }
     .gate-btn:hover { filter: brightness(1.08); }
-    .gate-status { margin-top: 10px; font-size: 13px; color: #fca5a5; min-height: 20px; }
+    .gate-status { margin-top: 10px; font-size: 13px; color: #fca5a5; min-height: 20px; word-break: break-word; }
 
     .role-badge {
       display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
@@ -483,7 +483,9 @@
     // ---------- إعدادات Supabase ----------
     const SUPABASE_URL = "https://bzltcxyxhabrzioucnbn.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_09wvhRbRG85-zRiWzpTTfw_CBUKJKsB";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sb = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
     const STORAGE_KEYS = {
       workbook: "master_factory_xlsx_b64_v1",
@@ -537,6 +539,11 @@
         return;
       }
 
+      if (!sb) {
+        status.textContent = "تعذر الاتصال: لم يتم تحميل مكتبة Supabase.";
+        return;
+      }
+
       status.textContent = "جاري التحقق...";
       try {
         const { data, error } = await sb
@@ -544,9 +551,14 @@
           .select("role, is_active")
           .eq("code", code)
           .eq("is_active", true)
-          .single();
+          .maybeSingle();
 
-        if (error || !data) {
+        if (error) {
+          status.textContent = "خطأ من Supabase: " + error.message;
+          return;
+        }
+
+        if (!data) {
           status.textContent = "الكود غير صحيح أو موقوف.";
           return;
         }
@@ -557,7 +569,7 @@
         document.getElementById("gate-screen").classList.add("is-hidden");
         status.textContent = "";
       } catch (err) {
-        status.textContent = "تعذر الاتصال بـ Supabase. تأكد من الإنترنت والمفتاح.";
+        status.textContent = "تعذر الاتصال: " + (err?.message || err);
       }
     }
 
@@ -583,6 +595,7 @@
 
     // ---------- مزامنة البيانات مع Supabase ----------
     async function pushToSupabase(b64, stamp) {
+      if (!sb) return;
       try {
         await sb.from("master_records").insert({
           batch_name: "latest_excel",
@@ -594,6 +607,10 @@
 
     async function syncFromSupabase() {
       const stampEl = document.getElementById("update-stamp");
+      if (!sb) {
+        stampEl.textContent = "تعذر التحديث: مكتبة Supabase غير متاحة";
+        return;
+      }
       stampEl.textContent = "جاري التحديث من Supabase...";
       try {
         const { data, error } = await sb
@@ -602,10 +619,10 @@
           .eq("batch_name", "latest_excel")
           .order("updated_at", { ascending: false })
           .limit(1)
-          .single();
+          .maybeSingle();
 
         if (error || !data || !data.payload?.b64) {
-          stampEl.textContent = "لا توجد نسخة مرفوعة على Supabase بعد";
+          stampEl.textContent = error ? ("خطأ: " + error.message) : "لا توجد نسخة مرفوعة على Supabase بعد";
           return;
         }
 
@@ -617,8 +634,8 @@
 
         const buffer = base64ToArrayBuffer(b64);
         processWorkbookArrayBuffer(buffer, stamp || new Date(data.updated_at).toLocaleString("en-GB"));
-      } catch (_) {
-        stampEl.textContent = "تعذر التحديث من Supabase";
+      } catch (err) {
+        stampEl.textContent = "تعذر التحديث: " + (err?.message || err);
       }
     }
 
