@@ -32,7 +32,6 @@
     .view { display: none; min-height: 100vh; }
     .view.is-active { display: block; }
 
-    /* ---------- حركة الشعار ---------- */
     @keyframes logoFloatPulse {
       0%, 100% {
         transform: translateY(0) scale(1);
@@ -44,7 +43,7 @@
       }
     }
 
-    /* ---------- شاشة الدخول (بدون صفحة أولى) ---------- */
+    /* ---------- شاشة الدخول ---------- */
     .login-view.is-active {
       display: flex;
       align-items: center;
@@ -56,7 +55,7 @@
 
     .login-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 22px;
@@ -128,12 +127,8 @@
     }
     .login-admin-box.is-open { display: flex; }
 
-    /* ---------- تخطيط النظام: بار أسود ثابت على الشمال والعرض على اليمين ---------- */
-    .app-shell.is-active {
-      display: flex;
-      min-height: 100vh;
-      width: 100%;
-    }
+    /* ---------- البار الأسود الثابت على الشمال والعرض على اليمين ---------- */
+    .app-shell.is-active { display: flex; min-height: 100vh; width: 100%; }
 
     .sidebar-black {
       position: fixed;
@@ -176,12 +171,19 @@
     .sidebar-logo img { width: 100%; height: 100%; object-fit: cover; }
 
     .sidebar-meta { font-size: 11px; color: #94a3b8; direction: ltr; text-align: right; }
-
-    .sidebar-tools {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+    .role-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
     }
+
+    .sidebar-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sidebar-tools.single-col { grid-template-columns: 1fr; }
 
     .sidebar-nav { display: flex; flex-direction: column; gap: 5px; flex: 1; }
     .nav-item {
@@ -299,7 +301,6 @@
     .client-picker { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .client-picker select { padding: 9px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; min-width: 240px; background: #fff; }
 
-    /* نافذة الطباعة */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
     .modal-overlay.is-open { display: flex; }
     .modal-card { width: 100%; max-width: 680px; max-height: 85vh; background: #fff; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
@@ -323,7 +324,7 @@
   </style>
 </head>
 <body>
-  <!-- شاشة الدخول فقط (بدون صفحة أولى) -->
+  <!-- شاشة الدخول -->
   <section id="view-login" class="view login-view is-active">
     <div class="login-card">
       <div class="login-brand">
@@ -332,7 +333,7 @@
           <span id="login-logo-letter">M</span>
         </div>
         <h1 class="login-title" id="login-brand-title">إدارة المصنع — Master</h1>
-        <p class="login-sub">تسجيل الدخول لفتح لوحة التحكم</p>
+        <p class="login-sub">دخول الأدمن (تحكم كامل) أو المستخدم (رفع ملفات فقط)</p>
       </div>
 
       <form class="login-form" onsubmit="handleLogin(event)">
@@ -351,11 +352,15 @@
       </form>
 
       <div class="login-admin-box" id="login-admin-box">
-        <label style="font-size:12px;color:#38bdf8;font-weight:800;">تغيير الشعار والبيانات من الأدمن</label>
+        <label style="font-size:12px;color:#38bdf8;font-weight:800;">إعدادات الأدمن والمستخدم الثاني</label>
         <input type="text" id="admin-brand-login" placeholder="اسم المصنع" />
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input type="text" id="admin-new-user" placeholder="يوزر جديد" style="flex:1;" />
-          <input type="password" id="admin-new-pass" placeholder="باسوورد جديد" style="flex:1;" />
+          <input type="text" id="admin-new-user" placeholder="يوزر الأدمن الجديد" style="flex:1;" />
+          <input type="password" id="admin-new-pass" placeholder="باسوورد الأدمن الجديد" style="flex:1;" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="upload-new-user" placeholder="يوزر رفع الملفات (افتراضي user)" style="flex:1;" />
+          <input type="password" id="upload-new-pass" placeholder="باسوورد رفع الملفات" style="flex:1;" />
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-teal btn-sm" type="button" onclick="saveAdminCredentials()">حفظ البيانات</button>
@@ -376,12 +381,13 @@
         <div>
           <div style="font-weight:900;font-size:14.5px;" id="side-brand-title">إدارة المصنع</div>
           <div class="sidebar-meta" id="update-stamp-side">آخر update: --</div>
+          <span class="role-badge" id="role-badge">الصلاحية</span>
         </div>
       </div>
 
-      <div class="sidebar-tools">
+      <div class="sidebar-tools" id="sidebar-tools">
         <label class="btn btn-accent btn-sm" for="excel-file">Download Excel</label>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="toggleSideAdmin()">أدمن</button>
+        <button class="btn btn-ghost btn-sm" id="btn-side-admin" type="button" onclick="toggleSideAdmin()">أدمن</button>
       </div>
 
       <div class="sidebar-admin-drawer" id="sidebar-admin-drawer">
@@ -406,7 +412,7 @@
 
       <div class="sidebar-footer">
         <button class="btn btn-ghost btn-sm" type="button" onclick="openPrintDialog()">طباعة</button>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="clearSavedData()">مسح المحفوظ</button>
+        <button class="btn btn-ghost btn-sm" id="btn-clear-cache" type="button" onclick="clearSavedData()">مسح المحفوظ</button>
         <button class="btn btn-dark btn-sm" type="button" onclick="logout()">تسجيل الخروج</button>
       </div>
     </aside>
@@ -417,7 +423,6 @@
         <button class="btn btn-teal" type="button" onclick="openPrintDialog()">طباعة</button>
       </header>
 
-      <!-- الشهور والسنين -->
       <div class="section-panel is-active" id="panel-الشهور_والسنين">
         <div class="panel">
           <h3>اختيار السنة والشهر وإظهار عدة سنوات معاً</h3>
@@ -459,7 +464,7 @@
           <div class="table-scroll" id="tbl-السنين_المختارة"></div>
         </div>
 
-        <div class="panel">
+        <div class="panel" id="panel-manual-month">
           <h3>تسجيل أو تحديث إجمالي شهر لسنة</h3>
           <div class="controls-row">
             <div class="field-col"><label for="manual-year">السنة</label><input type="number" id="manual-year" value="2026" /></div>
@@ -482,7 +487,6 @@
         <div class="panel table-scroll" id="tbl-الشهور_والسنين"></div>
       </div>
 
-      <!-- الملخص التنفيذي -->
       <div class="section-panel" id="panel-ملخص_تنفيذي">
         <div class="kpi-row">
           <div class="kpi-box"><span>صافي الربح / الرصيد (ج.م)</span><strong id="kpi-net">0.00</strong></div>
@@ -530,7 +534,6 @@
   <input type="file" id="excel-file" accept=".xlsx,.xls" hidden />
   <input type="file" id="logo-file" accept="image/*" hidden />
 
-  <!-- نافذة الطباعة -->
   <div id="print-modal" class="modal-overlay">
     <div class="modal-card">
       <div class="modal-header">
@@ -554,14 +557,16 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
     const STORAGE_KEYS = {
-      workbook: "master_factory_xlsx_b64_v3",
-      lastUpdate: "master_factory_last_update_v3",
-      logoImg: "factory_logo_image_v3",
-      brandName: "factory_brand_name_v3",
-      yearlyArchive: "master_factory_yearly_months_v3",
-      authUser: "master_factory_auth_user_v3",
-      authPass: "master_factory_auth_pass_v3",
-      session: "master_factory_logged_in_v3"
+      workbook: "master_factory_xlsx_b64_v4",
+      lastUpdate: "master_factory_last_update_v4",
+      logoImg: "factory_logo_image_v4",
+      brandName: "factory_brand_name_v4",
+      yearlyArchive: "master_factory_yearly_months_v4",
+      adminUser: "master_factory_admin_user_v4",
+      adminPass: "master_factory_admin_pass_v4",
+      uploadUser: "master_factory_upload_user_v4",
+      uploadPass: "master_factory_upload_pass_v4",
+      sessionRole: "master_factory_session_role_v4"
     };
 
     const SHEET_NAMES = [
@@ -570,6 +575,7 @@
     ];
 
     const state = {
+      role: null, // "admin" | "uploader"
       activeSheet: "الشهور_والسنين",
       tables: {},
       clients: [],
@@ -583,8 +589,10 @@
 
     function getCreds() {
       return {
-        user: localStorage.getItem(STORAGE_KEYS.authUser) || "admin",
-        pass: localStorage.getItem(STORAGE_KEYS.authPass) || "1234"
+        adminUser: localStorage.getItem(STORAGE_KEYS.adminUser) || "admin",
+        adminPass: localStorage.getItem(STORAGE_KEYS.adminPass) || "1234",
+        uploadUser: localStorage.getItem(STORAGE_KEYS.uploadUser) || "user",
+        uploadPass: localStorage.getItem(STORAGE_KEYS.uploadPass) || "1234"
       };
     }
 
@@ -593,48 +601,71 @@
       const u = document.getElementById("login-user").value.trim();
       const p = document.getElementById("login-pass").value;
       const creds = getCreds();
-      if (u === creds.user && p === creds.pass) {
-        document.getElementById("login-error").classList.remove("is-open");
-        localStorage.setItem(STORAGE_KEYS.session, "1");
-        enterApp();
-      } else {
+
+      let role = null;
+      if (u === creds.adminUser && p === creds.adminPass) role = "admin";
+      else if (u === creds.uploadUser && p === creds.uploadPass) role = "uploader";
+
+      if (!role) {
         document.getElementById("login-error").classList.add("is-open");
+        return;
       }
+
+      document.getElementById("login-error").classList.remove("is-open");
+      localStorage.setItem(STORAGE_KEYS.sessionRole, role);
+      enterApp(role);
+    }
+
+    function applyRolePermissions(role) {
+      state.role = role;
+      const isAdmin = role === "admin";
+      document.getElementById("role-badge").textContent = isAdmin ? "أدمن (تحكم كامل)" : "مستخدم (رفع ملفات فقط)";
+      document.getElementById("btn-side-admin").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("btn-clear-cache").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("panel-manual-month").style.display = isAdmin ? "block" : "none";
+      document.getElementById("sidebar-tools").classList.toggle("single-col", !isAdmin);
+      if (!isAdmin) document.getElementById("sidebar-admin-drawer").classList.remove("is-open");
     }
 
     function logout() {
-      localStorage.removeItem(STORAGE_KEYS.session);
+      localStorage.removeItem(STORAGE_KEYS.sessionRole);
+      state.role = null;
       document.getElementById("view-app").classList.remove("is-active");
       document.getElementById("view-login").classList.add("is-active");
       document.getElementById("login-pass").value = "";
     }
 
-    function enterApp() {
+    function enterApp(role) {
+      applyRolePermissions(role);
       document.getElementById("view-login").classList.remove("is-active");
       document.getElementById("view-app").classList.add("is-active");
       openSection(state.activeSheet);
     }
 
-    function toggleLoginAdmin() {
-      document.getElementById("login-admin-box").classList.toggle("is-open");
-    }
-
+    function toggleLoginAdmin() { document.getElementById("login-admin-box").classList.toggle("is-open"); }
     function toggleSideAdmin() {
+      if (state.role !== "admin") return;
       document.getElementById("sidebar-admin-drawer").classList.toggle("is-open");
     }
 
     function saveAdminCredentials() {
       const brand = document.getElementById("admin-brand-login").value.trim();
-      const u = document.getElementById("admin-new-user").value.trim();
-      const p = document.getElementById("admin-new-pass").value;
+      const au = document.getElementById("admin-new-user").value.trim();
+      const ap = document.getElementById("admin-new-pass").value;
+      const uu = document.getElementById("upload-new-user").value.trim();
+      const up = document.getElementById("upload-new-pass").value;
+
       if (brand) localStorage.setItem(STORAGE_KEYS.brandName, brand);
-      if (u) localStorage.setItem(STORAGE_KEYS.authUser, u);
-      if (p) localStorage.setItem(STORAGE_KEYS.authPass, p);
+      if (au) localStorage.setItem(STORAGE_KEYS.adminUser, au);
+      if (ap) localStorage.setItem(STORAGE_KEYS.adminPass, ap);
+      if (uu) localStorage.setItem(STORAGE_KEYS.uploadUser, uu);
+      if (up) localStorage.setItem(STORAGE_KEYS.uploadPass, up);
       applyBranding();
-      alert("تم حفظ بيانات الأدمن.");
+      alert("تم حفظ بيانات الأدمن والمستخدم الثاني.");
     }
 
     function saveBrandFromSide() {
+      if (state.role !== "admin") return;
       const brand = document.getElementById("admin-brand-side").value.trim();
       if (!brand) return;
       localStorage.setItem(STORAGE_KEYS.brandName, brand);
@@ -844,6 +875,7 @@
     }
 
     function saveManualMonth() {
+      if (state.role !== "admin") return;
       const year = String(document.getElementById("manual-year").value || "").trim();
       const month = String(document.getElementById("manual-month").value || "12").padStart(2, "0");
       if (!/^\d{4}$/.test(year)) { alert("أدخل سنة صحيحة."); return; }
@@ -987,11 +1019,13 @@
         const stamp = `${now.toLocaleDateString("en-GB")} ${now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
         try { localStorage.setItem(STORAGE_KEYS.workbook, arrayBufferToBase64(buffer)); localStorage.setItem(STORAGE_KEYS.lastUpdate, stamp); } catch (_) {}
         processWorkbookArrayBuffer(buffer, stamp);
+        alert("تم رفع الملف وتحديث البيانات.");
       };
       reader.readAsArrayBuffer(file);
     });
 
     function clearSavedData() {
+      if (state.role !== "admin") return;
       [STORAGE_KEYS.workbook, STORAGE_KEYS.lastUpdate, STORAGE_KEYS.yearlyArchive].forEach((k) => localStorage.removeItem(k));
       location.reload();
     }
@@ -1058,8 +1092,9 @@
     applyBranding();
     initCharts();
     restoreSavedWorkbook();
-    if (localStorage.getItem(STORAGE_KEYS.session) === "1") {
-      enterApp();
+    const savedRole = localStorage.getItem(STORAGE_KEYS.sessionRole);
+    if (savedRole === "admin" || savedRole === "uploader") {
+      enterApp(savedRole);
     }
   </script>
 </body>
