@@ -8,9 +8,9 @@
     :root {
       --bg: #eef2f6;
       --surface: #ffffff;
-      --dark: #0b1220;
-      --sidebar: #0f172a;
-      --sidebar-elev: #1e293b;
+      --dark: #070b14;
+      --sidebar: #090d16;
+      --sidebar-elev: #161f33;
       --ink: #0f172a;
       --muted: #64748b;
       --line: #dbe3ec;
@@ -32,205 +32,158 @@
     .view { display: none; min-height: 100vh; }
     .view.is-active { display: block; }
 
-    /* ---------- الصفحة الأولى (واجهة افتتاحية عريضة) ---------- */
-    .home-view {
-      background: radial-gradient(circle at 80% 10%, #1d4ed8 0%, #0f172a 42%, #070b14 100%);
-      color: #f8fafc;
-      padding: 28px 36px 52px;
-    }
-
-    .home-shell { max-width: 1380px; margin: 0 auto; }
-
-    .home-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-
-    .brand-cluster { display: flex; align-items: center; gap: 16px; }
-
-    .animated-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #38bdf8, #2563eb 55%, #0f766e);
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 26px;
-      color: #fff;
-      box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55);
-      animation: logoPulse 2.8s ease-in-out infinite;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .animated-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    @keyframes logoPulse {
+    /* ---------- حركة الشعار ---------- */
+    @keyframes logoFloatPulse {
       0%, 100% {
         transform: translateY(0) scale(1);
         box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45);
       }
       50% {
-        transform: translateY(-3px) scale(1.04);
-        box-shadow: 0 0 26px 4px rgba(56, 189, 248, 0.35);
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 0 28px 6px rgba(56, 189, 248, 0.35);
       }
     }
 
-    .home-title { font-size: 28px; font-weight: 900; letter-spacing: -0.3px; }
-    .home-sub { font-size: 13.5px; color: #cbd5e1; }
-
-    .home-controls {
+    /* ---------- شاشة الدخول (بدون صفحة أولى) ---------- */
+    .login-view.is-active {
       display: flex;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      justify-content: center;
+      padding: 28px;
+      background: radial-gradient(circle at 50% 15%, #172554 0%, #090d16 55%, #05070d 100%);
+      color: #f8fafc;
     }
 
-    .admin-pill {
-      display: inline-flex;
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .login-brand {
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      padding: 7px 14px;
+      text-align: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .login-logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb 55%, #0f766e);
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 900;
+      color: #fff;
+      overflow: hidden;
+      animation: logoFloatPulse 2.8s ease-in-out infinite;
+    }
+    .login-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .login-title { font-size: 22px; font-weight: 900; }
+    .login-sub { font-size: 12.5px; color: #94a3b8; }
+
+    .login-form { display: flex; flex-direction: column; gap: 12px; }
+    .login-form label { font-size: 12.5px; color: #cbd5e1; font-weight: 700; }
+    .login-form input {
+      width: 100%;
+      background: #070b14;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+    .login-form input:focus { outline: none; border-color: #38bdf8; }
+
+    .login-error {
+      display: none;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 9px 12px;
       font-size: 12.5px;
       font-weight: 700;
-      color: #e2e8f0;
-      cursor: pointer;
     }
-    .admin-pill.is-on { border-color: #38bdf8; background: rgba(37, 99, 235, 0.35); color: #fff; }
+    .login-error.is-open { display: block; }
 
-    .btn-download {
-      display: inline-flex; align-items: center; gap: 7px;
-      background: var(--accent); color: #fff; border: 0; border-radius: 10px;
-      padding: 9px 15px; font-size: 13px; font-weight: 800; cursor: pointer; direction: ltr;
-    }
-    .btn-download:hover { filter: brightness(1.08); }
+    .login-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
 
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.1); color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px;
-      padding: 8px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-    }
-
-    .update-stamp { font-size: 11.5px; color: #94a3b8; direction: ltr; text-align: left; }
-
-    /* لوحة الأدمن لتغيير الشعار والصورة */
-    .admin-panel {
+    .login-admin-box {
       display: none;
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 16px;
-      padding: 16px 20px;
-      margin-bottom: 20px;
-      gap: 14px;
-      align-items: center;
-      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      flex-direction: column;
+      gap: 10px;
     }
-    .admin-panel.is-open { display: flex; }
-    .admin-panel input[type="text"] {
-      background: #0b1220; color: #fff; border: 1px solid #334155;
-      border-radius: 9px; padding: 8px 12px; font-size: 13px; min-width: 220px;
-    }
+    .login-admin-box.is-open { display: flex; }
 
-    /* صورة البداية الواسعة */
-    .hero-banner {
-      position: relative;
-      width: 100%;
-      height: 360px;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #0f172a;
-      margin-bottom: 26px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-    }
-    .hero-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(7, 11, 20, 0.82), rgba(7, 11, 20, 0.12));
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      padding: 24px 28px;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .hero-caption h2 { font-size: 24px; font-weight: 900; }
-    .hero-caption p { font-size: 13.5px; color: #cbd5e1; }
-
-    .home-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 14px;
-    }
-    .home-card {
-      display: flex; align-items: center; gap: 12px;
-      background: rgba(15, 23, 42, 0.78);
-      color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 15px;
-      padding: 18px 20px;
-      font-size: 15px;
-      font-weight: 800;
-      text-align: right;
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
-    }
-    .home-card:hover { transform: translateY(-2px); border-color: #38bdf8; background: #172554; }
-    .home-card.featured { background: linear-gradient(135deg, #1d4ed8, #0f766e); border-color: transparent; }
-
-    /* ---------- تخطيط الكمبيوتر الواسع: بار ثابت على الشمال والعرض على اليمين ---------- */
+    /* ---------- تخطيط النظام: بار أسود ثابت على الشمال والعرض على اليمين ---------- */
     .app-shell.is-active {
       display: flex;
       min-height: 100vh;
       width: 100%;
     }
 
-    .sidebar-fixed {
+    .sidebar-black {
       position: fixed;
       top: 0;
-      left: 0; /* ثابت على الشمال */
+      left: 0;
       bottom: 0;
-      width: 280px;
+      width: 292px;
       background: var(--sidebar);
       color: #f8fafc;
-      padding: 20px 16px;
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       overflow-y: auto;
       border-right: 1px solid rgba(255, 255, 255, 0.08);
       z-index: 50;
     }
 
     .sidebar-brand {
-      display: flex; align-items: center; gap: 10px;
-      padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
+
     .sidebar-logo {
-      width: 42px; height: 42px; border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       background: linear-gradient(135deg, #38bdf8, #2563eb);
-      display: grid; place-items: center; font-weight: 900; font-size: 18px;
-      overflow: hidden; animation: logoPulse 3.2s ease-in-out infinite; flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      overflow: hidden;
+      flex-shrink: 0;
+      animation: logoFloatPulse 3.2s ease-in-out infinite;
     }
     .sidebar-logo img { width: 100%; height: 100%; object-fit: cover; }
 
-    .sidebar-nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .sidebar-meta { font-size: 11px; color: #94a3b8; direction: ltr; text-align: right; }
+
+    .sidebar-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .sidebar-nav { display: flex; flex-direction: column; gap: 5px; flex: 1; }
     .nav-item {
       width: 100%;
       text-align: right;
@@ -238,7 +191,7 @@
       color: #cbd5e1;
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
@@ -246,33 +199,66 @@
     .nav-item:hover { background: var(--sidebar-elev); color: #fff; }
     .nav-item.is-active { background: var(--accent); color: #fff; }
 
-    .sidebar-footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 12px;
-      display: flex;
+    .sidebar-admin-drawer {
+      display: none;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 10px;
       flex-direction: column;
       gap: 8px;
     }
+    .sidebar-admin-drawer.is-open { display: flex; }
+    .sidebar-admin-drawer input {
+      width: 100%;
+      background: #070b14;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
     .main-right {
-      margin-left: 280px; /* مساحة البار الثابت على الشمال */
+      margin-left: 292px;
       flex: 1;
       min-width: 0;
       padding: 26px 34px 52px;
     }
 
     .topbar-right {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 14px; margin-bottom: 22px; flex-wrap: wrap;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
     }
     .topbar-title { font-size: 24px; font-weight: 900; }
 
-    .btn { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 10px; padding: 9px 15px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 0; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
     .btn-dark { background: var(--dark); color: #fff; }
     .btn-teal { background: var(--teal); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-muted { background: #e2e8f0; color: var(--ink); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.09);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
     .section-panel { display: none; }
     .section-panel.is-active { display: block; }
@@ -337,83 +323,77 @@
   </style>
 </head>
 <body>
-  <!-- الصفحة الأولى -->
-  <section id="view-home" class="view home-view is-active">
-    <div class="home-shell">
-      <header class="home-header">
-        <div class="brand-cluster">
-          <div class="animated-logo" id="home-logo-box">
-            <img id="home-logo-img" src="assets/brand/logo.png" alt="شعار المصنع" style="display:none;" />
-            <span id="home-logo-letter">M</span>
-          </div>
-          <div>
-            <h1 class="home-title" id="home-brand-title">إدارة المصنع — Master</h1>
-            <p class="home-sub">نظام متابعة الإنتاج والخامات والحسابات على شاشة الكمبيوتر</p>
-          </div>
+  <!-- شاشة الدخول فقط (بدون صفحة أولى) -->
+  <section id="view-login" class="view login-view is-active">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">
+          <img id="login-logo-img" src="assets/brand/logo.png" alt="شعار المصنع" style="display:none;" />
+          <span id="login-logo-letter">M</span>
         </div>
-
-        <div class="home-controls">
-          <button class="admin-pill" id="admin-toggle-btn" type="button" onclick="toggleAdminMode()">وضع الأدمن: مغلق</button>
-          <label class="btn-download" for="excel-file">Download Excel</label>
-          <button class="btn-ghost" type="button" onclick="clearSavedData()">مسح المحفوظ</button>
-          <div>
-            <div id="update-stamp-home" class="update-stamp">آخر update: لم يتم الرفع بعد</div>
-          </div>
-        </div>
-      </header>
-
-      <!-- لوحة الأدمن لتغيير الشعار والصورة -->
-      <div class="admin-panel" id="admin-panel">
-        <input type="text" id="admin-brand-input" placeholder="اسم البراند / المصنع" />
-        <button class="btn btn-accent btn-sm" type="button" onclick="saveBrandName()">حفظ الاسم</button>
-        <label class="btn btn-teal btn-sm" for="logo-file">تغيير الشعار المتحرك</label>
-        <label class="btn btn-muted btn-sm" for="hero-file">تغيير صورة البداية</label>
-        <input type="file" id="logo-file" accept="image/*" hidden />
-        <input type="file" id="hero-file" accept="image/*" hidden />
+        <h1 class="login-title" id="login-brand-title">إدارة المصنع — Master</h1>
+        <p class="login-sub">تسجيل الدخول لفتح لوحة التحكم</p>
       </div>
 
-      <!-- صورة البداية الواسعة -->
-      <div class="hero-banner">
-        <img id="hero-img" src="assets/brand/logo.png" alt="صورة البداية" />
-        <div class="hero-overlay">
-          <div class="hero-caption">
-            <h2>مرحباً بك في لوحة إدارة المصنع</h2>
-            <p>اختر أي قسم من الأسفل لفتح مساحة العمل ببار ثابت على الشمال وعرض واسع على اليمين</p>
-          </div>
-          <button class="btn btn-accent" type="button" onclick="openSection('ملخص_تنفيذي')">دخول لوحة التحكم ←</button>
+      <form class="login-form" onsubmit="handleLogin(event)">
+        <label for="login-user">اسم المستخدم (Username)</label>
+        <input type="text" id="login-user" autocomplete="username" required />
+
+        <label for="login-pass">كلمة المرور (Password)</label>
+        <input type="password" id="login-pass" autocomplete="current-password" required />
+
+        <div class="login-error" id="login-error">اسم المستخدم أو كلمة المرور غير صحيحة.</div>
+
+        <div class="login-actions">
+          <button class="btn btn-accent" type="submit" style="flex:1;">دخول</button>
+          <button class="btn btn-ghost" type="button" onclick="toggleLoginAdmin()">أدمن / الشعار</button>
+        </div>
+      </form>
+
+      <div class="login-admin-box" id="login-admin-box">
+        <label style="font-size:12px;color:#38bdf8;font-weight:800;">تغيير الشعار والبيانات من الأدمن</label>
+        <input type="text" id="admin-brand-login" placeholder="اسم المصنع" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="admin-new-user" placeholder="يوزر جديد" style="flex:1;" />
+          <input type="password" id="admin-new-pass" placeholder="باسوورد جديد" style="flex:1;" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-teal btn-sm" type="button" onclick="saveAdminCredentials()">حفظ البيانات</button>
+          <label class="btn btn-muted btn-sm" for="logo-file">تغيير الشعار المتحرك</label>
         </div>
       </div>
-
-      <nav class="home-grid" id="home-menu">
-        <button class="home-card featured" data-sheet="الشهور_والسنين">إجمالي_الشهور_والسنين</button>
-        <button class="home-card" data-sheet="ملخص_تنفيذي">ملخص_تنفيذي</button>
-        <button class="home-card" data-sheet="الخامات">الخامات</button>
-        <button class="home-card" data-sheet="الاسطمبات">الاسطمبات</button>
-        <button class="home-card" data-sheet="الماكينات">الماكينات</button>
-        <button class="home-card" data-sheet="الإنتاج">الإنتاج</button>
-        <button class="home-card" data-sheet="العمالة">العمالة</button>
-        <button class="home-card" data-sheet="العملاء_والحسابات">العملاء_والحسابات</button>
-        <button class="home-card" data-sheet="الحسابات_العامة">الحسابات_العامة</button>
-      </nav>
     </div>
   </section>
 
-  <!-- مساحة العمل: بار ثابت على الشمال والعرض على اليمين -->
+  <!-- النظام الرئيسي: بار أسود ثابت على الشمال والعرض على اليمين -->
   <section id="view-app" class="view app-shell">
-    <aside class="sidebar-fixed">
+    <aside class="sidebar-black">
       <div class="sidebar-brand">
-        <div class="sidebar-logo" id="side-logo-box">
+        <div class="sidebar-logo">
           <img id="side-logo-img" src="assets/brand/logo.png" alt="شعار" style="display:none;" />
           <span id="side-logo-letter">M</span>
         </div>
         <div>
-          <div style="font-weight:900;font-size:15px;" id="side-brand-title">إدارة المصنع</div>
-          <div style="font-size:11px;color:#94a3b8;" id="update-stamp-side">آخر update: --</div>
+          <div style="font-weight:900;font-size:14.5px;" id="side-brand-title">إدارة المصنع</div>
+          <div class="sidebar-meta" id="update-stamp-side">آخر update: --</div>
+        </div>
+      </div>
+
+      <div class="sidebar-tools">
+        <label class="btn btn-accent btn-sm" for="excel-file">Download Excel</label>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="toggleSideAdmin()">أدمن</button>
+      </div>
+
+      <div class="sidebar-admin-drawer" id="sidebar-admin-drawer">
+        <input type="text" id="admin-brand-side" placeholder="اسم المصنع" />
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-teal btn-sm" type="button" style="flex:1;" onclick="saveBrandFromSide()">حفظ الاسم</button>
+          <label class="btn btn-muted btn-sm" for="logo-file" style="flex:1;">تغيير الشعار</label>
         </div>
       </div>
 
       <nav class="sidebar-nav" id="side-menu">
-        <button class="nav-item" data-sheet="الشهور_والسنين">إجمالي_الشهور_والسنين</button>
+        <button class="nav-item is-active" data-sheet="الشهور_والسنين">إجمالي_الشهور_والسنين</button>
         <button class="nav-item" data-sheet="ملخص_تنفيذي">ملخص_تنفيذي</button>
         <button class="nav-item" data-sheet="الخامات">الخامات</button>
         <button class="nav-item" data-sheet="الاسطمبات">الاسطمبات</button>
@@ -425,22 +405,20 @@
       </nav>
 
       <div class="sidebar-footer">
-        <label class="btn-download" for="excel-file" style="justify-content:center;">Download Excel</label>
-        <button class="btn-ghost" type="button" onclick="showHome()">← الصفحة الأولى</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="openPrintDialog()">طباعة</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="clearSavedData()">مسح المحفوظ</button>
+        <button class="btn btn-dark btn-sm" type="button" onclick="logout()">تسجيل الخروج</button>
       </div>
     </aside>
 
     <main class="main-right">
       <header class="topbar-right">
-        <h1 id="workspace-title" class="topbar-title">ملخص تنفيذي</h1>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-teal" type="button" onclick="openPrintDialog()">طباعة</button>
-          <button class="btn btn-dark" type="button" onclick="showHome()">الرئيسية</button>
-        </div>
+        <h1 id="workspace-title" class="topbar-title">إجمالي الشهور والسنين</h1>
+        <button class="btn btn-teal" type="button" onclick="openPrintDialog()">طباعة</button>
       </header>
 
       <!-- الشهور والسنين -->
-      <div class="section-panel" id="panel-الشهور_والسنين">
+      <div class="section-panel is-active" id="panel-الشهور_والسنين">
         <div class="panel">
           <h3>اختيار السنة والشهر وإظهار عدة سنوات معاً</h3>
           <div class="controls-row">
@@ -505,7 +483,7 @@
       </div>
 
       <!-- الملخص التنفيذي -->
-      <div class="section-panel is-active" id="panel-ملخص_تنفيذي">
+      <div class="section-panel" id="panel-ملخص_تنفيذي">
         <div class="kpi-row">
           <div class="kpi-box"><span>صافي الربح / الرصيد (ج.م)</span><strong id="kpi-net">0.00</strong></div>
           <div class="kpi-box ok"><span>إجمالي الإيرادات (ج.م)</span><strong id="kpi-income">0.00</strong></div>
@@ -527,11 +505,11 @@
         </div>
       </div>
 
-      <div class="section-panel" id="panel-الخامات"><div class="panel table-scroll" id="tbl-الخامات"><p class="empty-state">ارفع ملف الإكسل من زر Download.</p></div></div>
-      <div class="section-panel" id="panel-الاسطمبات"><div class="panel table-scroll" id="tbl-الاسطمبات"><p class="empty-state">ارفع ملف الإكسل من زر Download.</p></div></div>
-      <div class="section-panel" id="panel-الماكينات"><div class="panel table-scroll" id="tbl-الماكينات"><p class="empty-state">ارفع ملف الإكسل من زر Download.</p></div></div>
-      <div class="section-panel" id="panel-الإنتاج"><div class="panel table-scroll" id="tbl-الإنتاج"><p class="empty-state">ارفع ملف الإكسل من زر Download.</p></div></div>
-      <div class="section-panel" id="panel-العمالة"><div class="panel table-scroll" id="tbl-العمالة"><p class="empty-state">ارفع ملف الإكسل من زر Download.</p></div></div>
+      <div class="section-panel" id="panel-الخامات"><div class="panel table-scroll" id="tbl-الخامات"><p class="empty-state">ارفع ملف الإكسل من زر Download Excel.</p></div></div>
+      <div class="section-panel" id="panel-الاسطمبات"><div class="panel table-scroll" id="tbl-الاسطمبات"><p class="empty-state">ارفع ملف الإكسل من زر Download Excel.</p></div></div>
+      <div class="section-panel" id="panel-الماكينات"><div class="panel table-scroll" id="tbl-الماكينات"><p class="empty-state">ارفع ملف الإكسل من زر Download Excel.</p></div></div>
+      <div class="section-panel" id="panel-الإنتاج"><div class="panel table-scroll" id="tbl-الإنتاج"><p class="empty-state">ارفع ملف الإكسل من زر Download Excel.</p></div></div>
+      <div class="section-panel" id="panel-العمالة"><div class="panel table-scroll" id="tbl-العمالة"><p class="empty-state">ارفع ملف الإكسل من زر Download Excel.</p></div></div>
 
       <div class="section-panel" id="panel-العملاء_والحسابات">
         <div class="panel">
@@ -542,14 +520,15 @@
           </div>
           <div id="client-statement" class="stats-grid"></div>
         </div>
-        <div class="panel table-scroll" id="tbl-العملاء_والحسابات"><p class="empty-state">ارفع ملف الإكسل من زر Download.</p></div>
+        <div class="panel table-scroll" id="tbl-العملاء_والحسابات"><p class="empty-state">ارفع ملف الإكسل من زر Download Excel.</p></div>
       </div>
 
-      <div class="section-panel" id="panel-الحسابات_العامة"><div class="panel table-scroll" id="tbl-الحسابات_العامة"><p class="empty-state">ارفع ملف الإكسل من زر Download.</p></div></div>
+      <div class="section-panel" id="panel-الحسابات_العامة"><div class="panel table-scroll" id="tbl-الحسابات_العامة"><p class="empty-state">ارفع ملف الإكسل من زر Download Excel.</p></div></div>
     </main>
   </section>
 
   <input type="file" id="excel-file" accept=".xlsx,.xls" hidden />
+  <input type="file" id="logo-file" accept="image/*" hidden />
 
   <!-- نافذة الطباعة -->
   <div id="print-modal" class="modal-overlay">
@@ -575,12 +554,14 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
     const STORAGE_KEYS = {
-      workbook: "master_factory_xlsx_b64_v2",
-      lastUpdate: "master_factory_last_update_v2",
-      heroImg: "factory_hero_image_v2",
-      logoImg: "factory_logo_image_v2",
-      brandName: "factory_brand_name_v2",
-      yearlyArchive: "master_factory_yearly_months_v2"
+      workbook: "master_factory_xlsx_b64_v3",
+      lastUpdate: "master_factory_last_update_v3",
+      logoImg: "factory_logo_image_v3",
+      brandName: "factory_brand_name_v3",
+      yearlyArchive: "master_factory_yearly_months_v3",
+      authUser: "master_factory_auth_user_v3",
+      authPass: "master_factory_auth_pass_v3",
+      session: "master_factory_logged_in_v3"
     };
 
     const SHEET_NAMES = [
@@ -589,8 +570,7 @@
     ];
 
     const state = {
-      activeSheet: "ملخص_تنفيذي",
-      adminMode: false,
+      activeSheet: "الشهور_والسنين",
       tables: {},
       clients: [],
       yearlyArchive: {},
@@ -601,81 +581,109 @@
     let financeChart = null;
     let materialsChart = null;
 
-    function toggleAdminMode() {
-      state.adminMode = !state.adminMode;
-      document.getElementById("admin-panel").classList.toggle("is-open", state.adminMode);
-      const pill = document.getElementById("admin-toggle-btn");
-      pill.classList.toggle("is-on", state.adminMode);
-      pill.textContent = state.adminMode ? "وضع الأدمن: مفتوح" : "وضع الأدمن: مغلق";
+    function getCreds() {
+      return {
+        user: localStorage.getItem(STORAGE_KEYS.authUser) || "admin",
+        pass: localStorage.getItem(STORAGE_KEYS.authPass) || "1234"
+      };
     }
 
-    function saveBrandName() {
-      const val = document.getElementById("admin-brand-input").value.trim();
-      if (!val) return;
-      localStorage.setItem(STORAGE_KEYS.brandName, val);
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("login-user").value.trim();
+      const p = document.getElementById("login-pass").value;
+      const creds = getCreds();
+      if (u === creds.user && p === creds.pass) {
+        document.getElementById("login-error").classList.remove("is-open");
+        localStorage.setItem(STORAGE_KEYS.session, "1");
+        enterApp();
+      } else {
+        document.getElementById("login-error").classList.add("is-open");
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(STORAGE_KEYS.session);
+      document.getElementById("view-app").classList.remove("is-active");
+      document.getElementById("view-login").classList.add("is-active");
+      document.getElementById("login-pass").value = "";
+    }
+
+    function enterApp() {
+      document.getElementById("view-login").classList.remove("is-active");
+      document.getElementById("view-app").classList.add("is-active");
+      openSection(state.activeSheet);
+    }
+
+    function toggleLoginAdmin() {
+      document.getElementById("login-admin-box").classList.toggle("is-open");
+    }
+
+    function toggleSideAdmin() {
+      document.getElementById("sidebar-admin-drawer").classList.toggle("is-open");
+    }
+
+    function saveAdminCredentials() {
+      const brand = document.getElementById("admin-brand-login").value.trim();
+      const u = document.getElementById("admin-new-user").value.trim();
+      const p = document.getElementById("admin-new-pass").value;
+      if (brand) localStorage.setItem(STORAGE_KEYS.brandName, brand);
+      if (u) localStorage.setItem(STORAGE_KEYS.authUser, u);
+      if (p) localStorage.setItem(STORAGE_KEYS.authPass, p);
+      applyBranding();
+      alert("تم حفظ بيانات الأدمن.");
+    }
+
+    function saveBrandFromSide() {
+      const brand = document.getElementById("admin-brand-side").value.trim();
+      if (!brand) return;
+      localStorage.setItem(STORAGE_KEYS.brandName, brand);
       applyBranding();
     }
 
     function applyBranding() {
       const name = localStorage.getItem(STORAGE_KEYS.brandName) || "إدارة المصنع — Master";
-      document.getElementById("home-brand-title").textContent = name;
+      document.getElementById("login-brand-title").textContent = name;
       document.getElementById("side-brand-title").textContent = name;
-      document.getElementById("admin-brand-input").value = name;
+      document.getElementById("admin-brand-login").value = name;
+      document.getElementById("admin-brand-side").value = name;
 
       const logo = localStorage.getItem(STORAGE_KEYS.logoImg);
       if (logo) {
-        ["home-logo-img", "side-logo-img"].forEach((id) => {
+        ["login-logo-img", "side-logo-img"].forEach((id) => {
           const el = document.getElementById(id);
           el.src = logo;
           el.style.display = "block";
         });
-        document.getElementById("home-logo-letter").style.display = "none";
+        document.getElementById("login-logo-letter").style.display = "none";
         document.getElementById("side-logo-letter").style.display = "none";
       }
-
-      const hero = localStorage.getItem(STORAGE_KEYS.heroImg);
-      if (hero) document.getElementById("hero-img").src = hero;
     }
 
-    function readImageToStorage(inputId, storageKey, onDone) {
-      document.getElementById(inputId).addEventListener("change", (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try { localStorage.setItem(storageKey, ev.target.result); } catch (_) {}
-          applyBranding();
-          if (onDone) onDone(ev.target.result);
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+    document.getElementById("logo-file").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try { localStorage.setItem(STORAGE_KEYS.logoImg, ev.target.result); } catch (_) {}
+        applyBranding();
+      };
+      reader.readAsDataURL(file);
+    });
 
     function openSection(sheetName) {
       state.activeSheet = sheetName;
-      document.getElementById("view-home").classList.remove("is-active");
-      document.getElementById("view-app").classList.add("is-active");
-
       document.querySelectorAll(".section-panel").forEach((el) => el.classList.remove("is-active"));
       document.getElementById(`panel-${sheetName}`)?.classList.add("is-active");
-
       document.querySelectorAll("#side-menu .nav-item").forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.sheet === sheetName);
       });
-
       document.getElementById("workspace-title").textContent = sheetName.replace(/_/g, " ");
-      window.scrollTo({ top: 0, behavior: "smooth" });
       if (sheetName === "ملخص_تنفيذي") initCharts();
       if (sheetName === "الشهور_والسنين") renderYearOptions();
     }
 
-    function showHome() {
-      document.getElementById("view-app").classList.remove("is-active");
-      document.getElementById("view-home").classList.add("is-active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    document.querySelectorAll("#home-menu .home-card, #side-menu .nav-item").forEach((btn) => {
+    document.querySelectorAll("#side-menu .nav-item").forEach((btn) => {
       btn.addEventListener("click", () => openSection(btn.dataset.sheet));
     });
 
@@ -952,10 +960,7 @@
       saveArchiveToStorage();
       renderYearOptions();
       initCharts();
-      if (stampText) {
-        document.getElementById("update-stamp-home").textContent = `آخر update: ${stampText}`;
-        document.getElementById("update-stamp-side").textContent = `آخر update: ${stampText}`;
-      }
+      if (stampText) document.getElementById("update-stamp-side").textContent = `آخر update: ${stampText}`;
     }
 
     function arrayBufferToBase64(buffer) {
@@ -995,10 +1000,7 @@
       loadArchiveFromStorage();
       renderYearOptions();
       const savedStamp = localStorage.getItem(STORAGE_KEYS.lastUpdate);
-      if (savedStamp) {
-        document.getElementById("update-stamp-home").textContent = `آخر update: ${savedStamp}`;
-        document.getElementById("update-stamp-side").textContent = `آخر update: ${savedStamp}`;
-      }
+      if (savedStamp) document.getElementById("update-stamp-side").textContent = `آخر update: ${savedStamp}`;
       const savedB64 = localStorage.getItem(STORAGE_KEYS.workbook);
       if (!savedB64) return;
       try {
@@ -1053,11 +1055,12 @@
       setTimeout(() => window.print(), 100);
     }
 
-    readImageToStorage("logo-file", STORAGE_KEYS.logoImg);
-    readImageToStorage("hero-file", STORAGE_KEYS.heroImg);
     applyBranding();
     initCharts();
     restoreSavedWorkbook();
+    if (localStorage.getItem(STORAGE_KEYS.session) === "1") {
+      enterApp();
+    }
   </script>
 </body>
 </html>
