@@ -23,39 +23,6 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
 
-    /* ---------- شاشة الدخول (Supabase Gate) ---------- */
-    .gate-overlay {
-      position: fixed; inset: 0; background: var(--dark); color: #f8fafc;
-      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 2000;
-    }
-    .gate-overlay.is-hidden { display: none; }
-    .gate-card {
-      width: 100%; max-width: 400px; background: var(--dark-elev);
-      border: 1px solid rgba(255,255,255,0.12); border-radius: 16px;
-      padding: 28px 24px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-    }
-    .gate-card .brand-mark { margin: 0 auto 12px; width: 52px; height: 52px; font-size: 22px; }
-    .gate-card h2 { font-size: 20px; margin-bottom: 6px; }
-    .gate-card p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
-    .gate-input {
-      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(15,23,42,0.7); color: #fff; font-size: 15px; text-align: center; margin-bottom: 12px;
-      direction: ltr;
-    }
-    .gate-btn {
-      width: 100%; padding: 12px; border: 0; border-radius: 10px; background: var(--accent);
-      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
-    }
-    .gate-btn:hover { filter: brightness(1.08); }
-    .gate-status { margin-top: 10px; font-size: 13px; color: #fca5a5; min-height: 20px; word-break: break-word; }
-
-    .role-badge {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
-      padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.18); color: #7dd3fc;
-      margin-top: 4px;
-    }
-    .role-badge.is-viewer { background: rgba(245,158,11,0.18); color: #fcd34d; }
-
     .view { display: none; min-height: 100vh; }
     .view.is-active { display: block; }
 
@@ -78,7 +45,7 @@
     .brand-sub { font-size: 12.5px; color: #94a3b8; }
 
     .upload-box { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
-    .upload-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .upload-actions { display: flex; align-items: center; gap: 6px; }
 
     .btn-download {
       display: inline-flex; align-items: center; gap: 6px;
@@ -86,12 +53,6 @@
       padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; direction: ltr;
     }
     .btn-download:hover { filter: brightness(1.08); }
-
-    .btn-sync {
-      background: var(--teal); color: #fff; border: 0; border-radius: 8px;
-      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; direction: ltr;
-    }
-    .btn-sync:hover { filter: brightness(1.08); }
 
     .btn-clear-cache {
       background: rgba(255,255,255,0.1); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.16);
@@ -211,18 +172,6 @@
   </style>
 </head>
 <body>
-  <!-- شاشة الدخول بالكود (Supabase) -->
-  <div id="gate-screen" class="gate-overlay">
-    <div class="gate-card">
-      <div class="brand-mark">M</div>
-      <h2>إدارة المصنع</h2>
-      <p>أدخل كود الدخول للوصول إلى البرنامج</p>
-      <input id="access-code-input" class="gate-input" type="text" placeholder="مثال: USER-VIEW-101" />
-      <button id="enter-btn" class="gate-btn" type="button" onclick="loginWithCode()">دخول</button>
-      <div id="gate-status" class="gate-status"></div>
-    </div>
-  </div>
-
   <!-- شاشة البداية -->
   <section id="view-home" class="view home-view is-active">
     <div class="home-container">
@@ -232,13 +181,12 @@
           <div>
             <h1 class="brand-title">إدارة المصنع</h1>
             <p class="brand-sub">أوراق ملف Excel</p>
-            <span id="role-badge" class="role-badge">جاري التحقق...</span>
           </div>
         </div>
 
         <div class="upload-box">
           <div class="upload-actions">
-            <label class="btn-download" for="excel-file" title="رفع ملف Excel جديد">
+            <label class="btn-download" for="excel-file">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
@@ -246,16 +194,14 @@
               </svg>
               Download
             </label>
-            <button class="btn-sync" type="button" onclick="syncFromSupabase()">Update</button>
-            <button class="btn-clear-cache" data-admin-only type="button" onclick="clearSavedData()">مسح المحفوظ</button>
-            <button class="btn-clear-cache" type="button" onclick="logout()">خروج</button>
+            <button class="btn-clear-cache" type="button" onclick="clearSavedData()">مسح المحفوظ</button>
           </div>
           <input type="file" id="excel-file" accept=".xlsx,.xls" hidden />
           <div id="update-stamp" class="update-stamp">آخر update: لم يتم الرفع بعد</div>
         </div>
       </header>
 
-      <div class="hero-toolbar" data-admin-only>
+      <div class="hero-toolbar">
         <span>صورة الصفحة الأولى</span>
         <div class="hero-btns">
           <label class="hero-upload-btn" for="hero-file">رفع صورة</label>
@@ -372,8 +318,7 @@
         <div class="table-scroll" id="tbl-السنين_المختارة"></div>
       </div>
 
-      <!-- يظهر للأدمن فقط -->
-      <div class="panel" data-admin-only>
+      <div class="panel">
         <h3>تسجيل أو تحديث إجمالي شهر لسنة (يُحفظ للرجوع إليه)</h3>
         <div class="controls-row">
           <div class="field-col">
@@ -476,24 +421,14 @@
 
   <div id="print-sheet"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
-    // ---------- إعدادات Supabase ----------
-    const SUPABASE_URL = "https://bzltcxyxhabrzioucnbn.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_09wvhRbRG85-zRiWzpTTfw_CBUKJKsB";
-    const sb = (window.supabase && typeof window.supabase.createClient === "function")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
     const STORAGE_KEYS = {
       workbook: "master_factory_xlsx_b64_v1",
       lastUpdate: "master_factory_last_update_v1",
       heroImg: "factory_hero_image_v1",
-      yearlyArchive: "master_factory_yearly_months_v1",
-      authRole: "master_factory_role_v1",
-      authCode: "master_factory_code_v1"
+      yearlyArchive: "master_factory_yearly_months_v1"
     };
 
     const SHEET_NAMES = [
@@ -502,7 +437,6 @@
     ];
 
     const state = {
-      role: null,
       activeSheet: "ملخص_تنفيذي",
       tables: {},
       clients: [],
@@ -513,131 +447,6 @@
 
     let financeChart = null;
     let materialsChart = null;
-
-    // ---------- إدارة الدخول والصلاحيات ----------
-    function applyRoleUI(role) {
-      state.role = role;
-      const badge = document.getElementById("role-badge");
-      if (role === "admin") {
-        badge.textContent = "الصلاحية: مدير (Admin)";
-        badge.classList.remove("is-viewer");
-      } else {
-        badge.textContent = "الصلاحية: مشاهد (Viewer)";
-        badge.classList.add("is-viewer");
-      }
-
-      document.querySelectorAll("[data-admin-only]").forEach((el) => {
-        el.style.display = role === "admin" ? "" : "none";
-      });
-    }
-
-    async function loginWithCode() {
-      const code = document.getElementById("access-code-input").value.trim();
-      const status = document.getElementById("gate-status");
-      if (!code) {
-        status.textContent = "من فضلك أدخل كود الدخول.";
-        return;
-      }
-
-      if (!sb) {
-        status.textContent = "تعذر الاتصال: لم يتم تحميل مكتبة Supabase.";
-        return;
-      }
-
-      status.textContent = "جاري التحقق...";
-      try {
-        const { data, error } = await sb
-          .from("access_codes")
-          .select("role, is_active")
-          .eq("code", code)
-          .eq("is_active", true)
-          .maybeSingle();
-
-        if (error) {
-          status.textContent = "خطأ من Supabase: " + error.message;
-          return;
-        }
-
-        if (!data) {
-          status.textContent = "الكود غير صحيح أو موقوف.";
-          return;
-        }
-
-        localStorage.setItem(STORAGE_KEYS.authRole, data.role);
-        localStorage.setItem(STORAGE_KEYS.authCode, code);
-        applyRoleUI(data.role);
-        document.getElementById("gate-screen").classList.add("is-hidden");
-        status.textContent = "";
-      } catch (err) {
-        status.textContent = "تعذر الاتصال: " + (err?.message || err);
-      }
-    }
-
-    function logout() {
-      localStorage.removeItem(STORAGE_KEYS.authRole);
-      localStorage.removeItem(STORAGE_KEYS.authCode);
-      document.getElementById("access-code-input").value = "";
-      document.getElementById("gate-status").textContent = "";
-      document.getElementById("gate-screen").classList.remove("is-hidden");
-    }
-
-    function restoreSession() {
-      const savedRole = localStorage.getItem(STORAGE_KEYS.authRole);
-      if (savedRole === "admin" || savedRole === "viewer") {
-        applyRoleUI(savedRole);
-        document.getElementById("gate-screen").classList.add("is-hidden");
-      }
-    }
-
-    document.getElementById("access-code-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") loginWithCode();
-    });
-
-    // ---------- مزامنة البيانات مع Supabase ----------
-    async function pushToSupabase(b64, stamp) {
-      if (!sb) return;
-      try {
-        await sb.from("master_records").insert({
-          batch_name: "latest_excel",
-          payload: { b64, stamp, uploaded_by: state.role || "unknown" },
-          updated_at: new Date().toISOString()
-        });
-      } catch (_) {}
-    }
-
-    async function syncFromSupabase() {
-      const stampEl = document.getElementById("update-stamp");
-      if (!sb) {
-        stampEl.textContent = "تعذر التحديث: مكتبة Supabase غير متاحة";
-        return;
-      }
-      stampEl.textContent = "جاري التحديث من Supabase...";
-      try {
-        const { data, error } = await sb
-          .from("master_records")
-          .select("payload, updated_at")
-          .eq("batch_name", "latest_excel")
-          .order("updated_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (error || !data || !data.payload?.b64) {
-          stampEl.textContent = error ? ("خطأ: " + error.message) : "لا توجد نسخة مرفوعة على Supabase بعد";
-          return;
-        }
-
-        const { b64, stamp } = data.payload;
-        try {
-          localStorage.setItem(STORAGE_KEYS.workbook, b64);
-          if (stamp) localStorage.setItem(STORAGE_KEYS.lastUpdate, stamp);
-        } catch (_) {}
-
-        const buffer = base64ToArrayBuffer(b64);
-        processWorkbookArrayBuffer(buffer, stamp || new Date(data.updated_at).toLocaleString("en-GB"));
-      } catch (err) {
-        stampEl.textContent = "تعذر التحديث: " + (err?.message || err);
-      }
-    }
 
     function initCharts() {
       if (typeof Chart === "undefined") return;
@@ -901,7 +710,6 @@
     }
 
     function saveManualMonth() {
-      if (state.role !== "admin") return;
       const year = String(document.getElementById("manual-year").value || "").trim();
       const month = String(document.getElementById("manual-month").value || "12").padStart(2, "0");
       if (!/^\d{4}$/.test(year)) { alert("أدخل سنة صحيحة من 4 أرقام."); return; }
@@ -1075,23 +883,20 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async (ev) => {
+      reader.onload = (ev) => {
         const buffer = ev.target.result;
-        const b64 = arrayBufferToBase64(buffer);
         const now = new Date();
         const stamp = `${now.toLocaleDateString("en-GB")} ${now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
         try {
-          localStorage.setItem(STORAGE_KEYS.workbook, b64);
+          localStorage.setItem(STORAGE_KEYS.workbook, arrayBufferToBase64(buffer));
           localStorage.setItem(STORAGE_KEYS.lastUpdate, stamp);
         } catch (_) {}
         processWorkbookArrayBuffer(buffer, stamp);
-        await pushToSupabase(b64, stamp);
       };
       reader.readAsArrayBuffer(file);
     });
 
     function clearSavedData() {
-      if (state.role !== "admin") return;
       localStorage.removeItem(STORAGE_KEYS.workbook);
       localStorage.removeItem(STORAGE_KEYS.lastUpdate);
       localStorage.removeItem(STORAGE_KEYS.yearlyArchive);
@@ -1201,7 +1006,6 @@
       setTimeout(() => window.print(), 100);
     }
 
-    restoreSession();
     initHero();
     initCharts();
     restoreSavedWorkbook();
