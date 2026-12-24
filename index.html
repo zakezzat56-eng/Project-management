@@ -135,7 +135,7 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: 292px;
+      width: 298px;
       background: var(--sidebar);
       color: #f8fafc;
       padding: 18px 14px;
@@ -171,6 +171,7 @@
     .sidebar-logo img { width: 100%; height: 100%; object-fit: cover; }
 
     .sidebar-meta { font-size: 11px; color: #94a3b8; direction: ltr; text-align: right; }
+    .file-link-name { font-size: 10.5px; color: #38bdf8; margin-top: 2px; word-break: break-all; }
     .role-badge {
       display: inline-block;
       margin-top: 4px;
@@ -183,7 +184,7 @@
     }
 
     .sidebar-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .sidebar-tools.single-col { grid-template-columns: 1fr; }
+    .sidebar-tools .span-2 { grid-column: 1 / -1; }
 
     .sidebar-nav { display: flex; flex-direction: column; gap: 5px; flex: 1; }
     .nav-item {
@@ -230,7 +231,7 @@
     }
 
     .main-right {
-      margin-left: 292px;
+      margin-left: 298px;
       flex: 1;
       min-width: 0;
       padding: 26px 34px 52px;
@@ -381,13 +382,15 @@
         <div>
           <div style="font-weight:900;font-size:14.5px;" id="side-brand-title">إدارة المصنع</div>
           <div class="sidebar-meta" id="update-stamp-side">آخر update: --</div>
+          <div class="file-link-name" id="linked-file-name">الملف المرتبط: غير محدد</div>
           <span class="role-badge" id="role-badge">الصلاحية</span>
         </div>
       </div>
 
       <div class="sidebar-tools" id="sidebar-tools">
-        <label class="btn btn-accent btn-sm" for="excel-file">Download Excel</label>
-        <button class="btn btn-ghost btn-sm" id="btn-side-admin" type="button" onclick="toggleSideAdmin()">أدمن</button>
+        <button class="btn btn-accent btn-sm" type="button" onclick="triggerDownloadExcelPicker()">Download Excel</button>
+        <button class="btn btn-teal btn-sm" type="button" onclick="refreshLinkedData()">تحديث بيانات</button>
+        <button class="btn btn-ghost btn-sm span-2" id="btn-side-admin" type="button" onclick="toggleSideAdmin()">أدمن</button>
       </div>
 
       <div class="sidebar-admin-drawer" id="sidebar-admin-drawer">
@@ -420,7 +423,11 @@
     <main class="main-right">
       <header class="topbar-right">
         <h1 id="workspace-title" class="topbar-title">إجمالي الشهور والسنين</h1>
-        <button class="btn btn-teal" type="button" onclick="openPrintDialog()">طباعة</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-accent" type="button" onclick="triggerDownloadExcelPicker()">Download Excel</button>
+          <button class="btn btn-teal" type="button" onclick="refreshLinkedData()">تحديث بيانات</button>
+          <button class="btn btn-dark" type="button" onclick="openPrintDialog()">طباعة</button>
+        </div>
       </header>
 
       <div class="section-panel is-active" id="panel-الشهور_والسنين">
@@ -557,17 +564,20 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
     const STORAGE_KEYS = {
-      workbook: "master_factory_xlsx_b64_v4",
-      lastUpdate: "master_factory_last_update_v4",
-      logoImg: "factory_logo_image_v4",
-      brandName: "factory_brand_name_v4",
-      yearlyArchive: "master_factory_yearly_months_v4",
-      adminUser: "master_factory_admin_user_v4",
-      adminPass: "master_factory_admin_pass_v4",
-      uploadUser: "master_factory_upload_user_v4",
-      uploadPass: "master_factory_upload_pass_v4",
-      sessionRole: "master_factory_session_role_v4"
+      workbook: "master_factory_xlsx_b64_v5",
+      lastUpdate: "master_factory_last_update_v5",
+      linkedFileName: "master_factory_linked_file_name_v5",
+      logoImg: "factory_logo_image_v5",
+      brandName: "factory_brand_name_v5",
+      yearlyArchive: "master_factory_yearly_months_v5",
+      adminUser: "master_factory_admin_user_v5",
+      adminPass: "master_factory_admin_pass_v5",
+      uploadUser: "master_factory_upload_user_v5",
+      uploadPass: "master_factory_upload_pass_v5",
+      sessionRole: "master_factory_session_role_v5"
     };
+
+    const IDB_CONFIG = { dbName: "master_factory_handle_db", storeName: "handles", key: "excel_file_handle" };
 
     const SHEET_NAMES = [
       "ملخص_تنفيذي", "الخامات", "الاسطمبات", "الماكينات",
@@ -575,8 +585,9 @@
     ];
 
     const state = {
-      role: null, // "admin" | "uploader"
+      role: null,
       activeSheet: "الشهور_والسنين",
+      fileHandle: null,
       tables: {},
       clients: [],
       yearlyArchive: {},
@@ -586,6 +597,109 @@
 
     let financeChart = null;
     let materialsChart = null;
+
+    function openHandleDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("no indexedDB"));
+        const req = indexedDB.open(IDB_CONFIG.dbName, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(IDB_CONFIG.storeName);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveFileHandleToIDB(handle) {
+      try {
+        const db = await openHandleDB();
+        const tx = db.transaction(IDB_CONFIG.storeName, "readwrite");
+        tx.objectStore(IDB_CONFIG.storeName).put(handle, IDB_CONFIG.key);
+      } catch (_) {}
+    }
+
+    async function loadFileHandleFromIDB() {
+      try {
+        const db = await openHandleDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_CONFIG.storeName, "readonly");
+          const req = tx.objectStore(IDB_CONFIG.storeName).get(IDB_CONFIG.key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (_) { return null; }
+    }
+
+    function updateLinkedFileLabel(name) {
+      const el = document.getElementById("linked-file-name");
+      if (name) {
+        localStorage.setItem(STORAGE_KEYS.linkedFileName, name);
+        el.textContent = `الملف المرتبط: ${name}`;
+      } else {
+        const saved = localStorage.getItem(STORAGE_KEYS.linkedFileName);
+        el.textContent = saved ? `الملف المرتبط: ${saved}` : "الملف المرتبط: غير محدد";
+      }
+    }
+
+    async function triggerDownloadExcelPicker() {
+      if (typeof window.showOpenFilePicker === "function") {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: "Excel Files", accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"], "application/vnd.ms-excel": [".xls"] } }]
+          });
+          state.fileHandle = handle;
+          await saveFileHandleToIDB(handle);
+          const file = await handle.getFile();
+          const buffer = await file.arrayBuffer();
+          commitWorkbookBuffer(buffer, file.name, true);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      document.getElementById("excel-file").click();
+    }
+
+    async function refreshLinkedData() {
+      if (state.fileHandle && typeof state.fileHandle.queryPermission === "function") {
+        try {
+          let perm = await state.fileHandle.queryPermission({ mode: "read" });
+          if (perm !== "granted" && typeof state.fileHandle.requestPermission === "function") {
+            perm = await state.fileHandle.requestPermission({ mode: "read" });
+          }
+          if (perm === "granted") {
+            const file = await state.fileHandle.getFile();
+            const buffer = await file.arrayBuffer();
+            commitWorkbookBuffer(buffer, file.name, true);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      if (typeof window.showOpenFilePicker === "function") {
+        await triggerDownloadExcelPicker();
+        return;
+      }
+
+      const savedB64 = localStorage.getItem(STORAGE_KEYS.workbook);
+      if (savedB64) {
+        const savedStamp = localStorage.getItem(STORAGE_KEYS.lastUpdate) || "";
+        processWorkbookArrayBuffer(base64ToArrayBuffer(savedB64), savedStamp);
+        alert("تمت إعادة تحميل البيانات من النسخة المحفوظة. لاختيار ملف أحدث من الجهاز اضغط Download Excel.");
+      } else {
+        document.getElementById("excel-file").click();
+      }
+    }
+
+    function commitWorkbookBuffer(buffer, fileName, showToast) {
+      const now = new Date();
+      const stamp = `${now.toLocaleDateString("en-GB")} ${now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+      try {
+        localStorage.setItem(STORAGE_KEYS.workbook, arrayBufferToBase64(buffer));
+        localStorage.setItem(STORAGE_KEYS.lastUpdate, stamp);
+      } catch (_) {}
+      if (fileName) updateLinkedFileLabel(fileName);
+      processWorkbookArrayBuffer(buffer, stamp);
+      if (showToast) alert(`تم تحديث البيانات من: ${fileName || "ملف Excel"}`);
+    }
 
     function getCreds() {
       return {
@@ -623,7 +737,6 @@
       document.getElementById("btn-side-admin").style.display = isAdmin ? "inline-flex" : "none";
       document.getElementById("btn-clear-cache").style.display = isAdmin ? "inline-flex" : "none";
       document.getElementById("panel-manual-month").style.display = isAdmin ? "block" : "none";
-      document.getElementById("sidebar-tools").classList.toggle("single-col", !isAdmin);
       if (!isAdmin) document.getElementById("sidebar-admin-drawer").classList.remove("is-open");
     }
 
@@ -1013,26 +1126,22 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        const buffer = ev.target.result;
-        const now = new Date();
-        const stamp = `${now.toLocaleDateString("en-GB")} ${now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
-        try { localStorage.setItem(STORAGE_KEYS.workbook, arrayBufferToBase64(buffer)); localStorage.setItem(STORAGE_KEYS.lastUpdate, stamp); } catch (_) {}
-        processWorkbookArrayBuffer(buffer, stamp);
-        alert("تم رفع الملف وتحديث البيانات.");
-      };
+      reader.onload = (ev) => commitWorkbookBuffer(ev.target.result, file.name, true);
       reader.readAsArrayBuffer(file);
     });
 
     function clearSavedData() {
       if (state.role !== "admin") return;
-      [STORAGE_KEYS.workbook, STORAGE_KEYS.lastUpdate, STORAGE_KEYS.yearlyArchive].forEach((k) => localStorage.removeItem(k));
+      [STORAGE_KEYS.workbook, STORAGE_KEYS.lastUpdate, STORAGE_KEYS.linkedFileName, STORAGE_KEYS.yearlyArchive].forEach((k) => localStorage.removeItem(k));
       location.reload();
     }
 
-    function restoreSavedWorkbook() {
+    async function restoreSavedWorkbook() {
       loadArchiveFromStorage();
       renderYearOptions();
+      updateLinkedFileLabel();
+      state.fileHandle = await loadFileHandleFromIDB();
+
       const savedStamp = localStorage.getItem(STORAGE_KEYS.lastUpdate);
       if (savedStamp) document.getElementById("update-stamp-side").textContent = `آخر update: ${savedStamp}`;
       const savedB64 = localStorage.getItem(STORAGE_KEYS.workbook);
